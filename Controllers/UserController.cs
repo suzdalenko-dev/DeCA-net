@@ -51,7 +51,7 @@ public class UserController : ControllerBase
 
         return Ok(new
         {
-            date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") .Substring(0, 10) ,
             info = "Alexey Suzdalenko",
             users = users,
             connected = connected,
