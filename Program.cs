@@ -1,13 +1,13 @@
 using Microsoft.EntityFrameworkCore;  // importamos Microsoft.EntityFrameworkCore, que contiene las clases y métodos de Entity Framework Core.
+using decanet.Data;
+using decanet.Service;
 
 var builder = WebApplication.CreateBuilder(args); // Configuración de la aplicación, variables de entorno, configuracion de los servicios
 
 builder.Services.AddControllers();  // registra lo necesario para utilizar los controladores
 builder.Services.AddOpenApi();      // es un estandar que permite describir una API REST
 builder.Services.AddDbContext<DeCaDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DeCa")));
-builder.Services.AddCors(options => {
-    options.AddPolicy("AllowAll", policy => { policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); });
-});
+builder.Services.AddCors(options => { options.AddPolicy("AllowAll", policy => { policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }); });
 builder.Services.AddTransient<EmailSender>();
 
 var app = builder.Build();

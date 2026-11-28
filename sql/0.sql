@@ -23,3 +23,6 @@ Tc4?+9LxaB@8
 select * 
 from users
 ;
+
+-- delete from users;
+

@@ -1,6 +1,15 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using decanet.Data;
+using decanet.Service;
+using decanet.Models;
+using decanet.DataClass;
+
+namespace decanet.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -8,29 +17,18 @@ public class UserController : ControllerBase
 {
     private readonly DeCaDbContext _context;
     private readonly EmailSender _emailSender;
-    public UserController(DeCaDbContext context, EmailSender emailSender)
+    private readonly IConfiguration _configuration;
+    public UserController(DeCaDbContext context, EmailSender emailSender, IConfiguration configuration)
     {
-        _context = context;
-        _emailSender = emailSender;
+        _context       = context;
+        _emailSender   = emailSender;
+        _configuration = configuration;
     }
 
     // http://localhost:5006/
     [HttpGet("/")]
     public async Task<IActionResult> Index()
     {
-        byte edad = 44;
-        short temperatura = 25;
-        int cantidad = 1500;
-        long poblacion = 8000000000L;
-
-        float altura = 1.80f;
-        double peso = 72.5;
-        decimal precio = 125.50m;
-
-        char inicial = 'A';
-        bool activo = true;
-        string nombre = "Alexey";
-
         var users = await _context.Users
             .AsNoTracking()
             .Where(u => u.Id > 0)
@@ -69,10 +67,8 @@ public class UserController : ControllerBase
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         byte[] bytes = RandomNumberGenerator.GetBytes(32);
 
-        if (user == null)
-        {
-            user = new User
-            {
+        if (user == null){
+            user = new User {
                 Email = email,
                 CreatedAt = DateTime.Now,
                 LastLoginAt = DateTime.Now,
@@ -83,30 +79,25 @@ public class UserController : ControllerBase
             user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
 
-
-        if (user != null)
-        {
+        if (user != null) {
             string token = Convert.ToBase64String(bytes).Replace("+", "-").Replace("/", "_").Replace("=", "");
-            string link = $"https://documento-deca-net.web.app/verify#token={token}";
+            string link = $"http://127.0.0.1:3001/verify#token={token}";
+            //  string link = $"https://documento-deca-net.web.app/verify#token={token}";
 
             byte[] tokenBytes = System.Text.Encoding.UTF8.GetBytes(token);
             byte[] hashBytes = SHA256.HashData(tokenBytes);
             string tokenHash = Convert.ToBase64String(hashBytes);
 
-            Console.WriteLine("tokenBytes="+string.Join(", ", tokenBytes));
-            Console.WriteLine("hashBytes=" +string.Join(", ", hashBytes));
-
             user.LoginTokenHash = tokenHash;
             user.LastLoginAt = DateTime.Now;
             user.LoginNumber = user.LoginNumber + 1;
-            user.LoginTokenExpiresAt = DateTime.UtcNow.AddDays(11);
+            user.LoginTokenExpiresAt = DateTime.Now.AddDays(11);
             await _context.SaveChangesAsync();
             await _emailSender.SendLoginLinkAsync(email, link);
 
             return Ok(new { message = "Correo Enviado", id = user.Id, email = user.Email });
         }
-        else
-        {
+        else {
             return Ok(new { message = "ERROR", id = 0, email = email });
         }
     }
@@ -115,46 +106,75 @@ public class UserController : ControllerBase
     [HttpPost("verify")]
     public async Task<IActionResult> Verify([FromBody] VerifyRequest request)
     {
+        Console.WriteLine("==========================================================================");
+
         if (string.IsNullOrWhiteSpace(request.Token)) return BadRequest(new { message = "Token no proporcionado" });
 
         // string token  => bytes array
         byte[] tokenBytes = System.Text.Encoding.UTF8.GetBytes(request.Token);
+        Console.WriteLine("request.Token"+request.Token );
         // bytes array  => has bytes array 32 bytes
         byte[] hashBytes = SHA256.HashData(tokenBytes);
+
+        Console.WriteLine("hashBytes="+hashBytes.ToString());
+        Console.WriteLine("");
+
         // bytes hash array =>
         string tokenHash = Convert.ToBase64String(hashBytes);
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.LoginTokenHash == tokenHash);
+
         if (user == null) return Unauthorized(new { message = "Token inválido" });
+        if (user.LoginTokenExpiresAt == null || user.LoginTokenExpiresAt <= DateTime.Now) { return Unauthorized(new { message = "El enlace ha caducado" });}
 
-        if (user.LoginTokenExpiresAt == null || user.LoginTokenExpiresAt <= DateTime.Now) {
-            return Unauthorized(new { message = "El enlace ha caducado" });
-        }
+        string? jwtKey = _configuration["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(jwtKey)) throw new InvalidOperationException("No está configurada la clave JWT");
 
-        byte[] bearerBytes = RandomNumberGenerator.GetBytes(32);
+        // 1. Obtener la clave secreta
+        byte[] keyBytes = Convert.FromBase64String(jwtKey);
 
-        string bearerToken = Convert.ToBase64String(bearerBytes).Replace("+", "-").Replace("/", "_").Replace("=", "");
+        // 2. Crear la clave de seguridad
+        var securityKey = new SymmetricSecurityKey(keyBytes);
 
-        byte[] bearerHashBytes = SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(bearerToken));
+        // 3. Definir el algoritmo de firma
+        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-        user.LoginTokenHash = null;
+        // 4. Crear los datos del usuario (claims)
+        var claims = new[] {
+            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Email, user.Email)
+        };
+
+        // 5. Crear el JWT
+        var jwt = new JwtSecurityToken(
+            issuer: "DeCA",
+            audience: "DeCA",
+            claims: claims,
+            notBefore: DateTime.Now,
+            expires: DateTime.Now.AddDays(22),
+            signingCredentials: credentials
+        );
+
+        Console.WriteLine("==========================================================================");
+        Console.WriteLine("request.Token="+request.Token );
+
+        // 6. Convertir el JWT a texto
+        string token = new JwtSecurityTokenHandler().WriteToken(jwt);
+        
+        user.LoginTokenHash      = null;
         user.LoginTokenExpiresAt = null;
+        user.LastLoginAt         = DateTime.Now;
+        user.LoginNumber         = user.LoginNumber + 1;
         await _context.SaveChangesAsync();
 
-        return Ok(new
-        {
-            message = "Autenticación correcta",
-            id = user.Id,
-            email = user.Email,
-            accessToken = bearerToken,
-        });
+        return Ok(new {message = "Autenticación correcta", id = user.Id, email = user.Email, accessToken = token});
+
     }
-
-
 }
 
 /*
 Task            representa una operación que puede terminar en el futuro.
 IActionResult   es una interfaz de ASP.NET Core que representa el resultado de una acción HTTP.
 LoginRequest    es una clase que representa los datos que recibes del cliente
+dotnet user-secrets set "Jwt:Key" "****"
 */

@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using decanet.Models;
+namespace decanet.Data;
 
 public class DeCaDbContext : DbContext
 {
