@@ -41,7 +41,7 @@ public class UserController : ControllerBase
 
         var example = new List<object?> {
             new { x = 1, y = 2, list = new[]{"string"} },
-            new { x = 1, y = 2, list = new[]{new { name = "Alexey", age = new { name = "Alexey", age = new { name = "Alexey", age = new { name = "Alexey", age = 43 } } } }} }
+            new { x = 1, y = 2, list = new[]{new { name = "Alexey", age = new { name = "", age = new { name = "Alexey", age = new { name = "Alexey", age = 43 } } } }} }
         };
 
         example.Add(new { x = 1, y = 2, list = new List<object?>() });
