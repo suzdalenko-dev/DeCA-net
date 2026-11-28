@@ -25,26 +25,39 @@ public class UserController : ControllerBase
         _configuration = configuration;
     }
 
+    // https://deca.runasp.net/
     // http://localhost:5006/
     [HttpGet("/")]
     public async Task<IActionResult> Index()
     {
         var users = await _context.Users
             .AsNoTracking()
+            .Select(u => new { u.Id, u.Email, u.CreatedAt, u.LastLoginAt, u.LoginNumber })
             .Where(u => u.Id > 0)
             .OrderBy(u => u.Id)
-            .Select(u => new { u.Id, u.Email, u.CreatedAt, u.LastLoginAt })
             .ToListAsync();
 
         bool connected = await _context.Database.CanConnectAsync();
+
+        var example = new List<object?> {
+            new { x = 1, y = 2, list = new[]{"string"} },
+            new { x = 1, y = 2, list = new[]{new { name = "Alexey", age = new { name = "Alexey", age = new { name = "Alexey", age = new { name = "Alexey", age = 43 } } } }} }
+        };
+
+        example.Add(new { x = 1, y = 2, list = new List<object?>() });
+        example.Add(null);
+        example.Add("123");
+        example.Add(new { name = "Alexey", age = 43 });
 
         return Ok(new
         {
             date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
             info = "Alexey Suzdalenko",
             users = users,
-            connected = connected
+            connected = connected,
+            example = example
         });
+
     }
 
     // http://localhost:5006/api/user/login?email=alexey@gmail.com
