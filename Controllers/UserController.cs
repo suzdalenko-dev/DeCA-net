@@ -39,23 +39,14 @@ public class UserController : ControllerBase
 
         bool connected = await _context.Database.CanConnectAsync();
 
-        var example = new List<object?> {
-            new { x = 1, y = 2, list = new[]{"string"} },
-            new { x = 1, y = 2, list = new[]{new { name = "Alexey", age = new { name = "", age = new { name = "Alexey", age = new { name = "Alexey", age = 43 } } } }} }
-        };
-
-        example.Add(new { x = 1, y = 2, list = new List<object?>() });
-        example.Add(null);
-        example.Add("123");
-        example.Add(new { name = "Alexey", age = 43 });
+ 
 
         return Ok(new
         {
             date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") .Substring(0, 10) ,
             info = "Alexey Suzdalenko",
             users = users,
-            connected = connected,
-            example = example
+            connected = connected
         });
 
     }
@@ -190,4 +181,14 @@ Task            representa una operación que puede terminar en el futuro.
 IActionResult   es una interfaz de ASP.NET Core que representa el resultado de una acción HTTP.
 LoginRequest    es una clase que representa los datos que recibes del cliente
 dotnet user-secrets set "Jwt:Key" "****"
+
+DeCA — ASP.NET Core
+- C#.
+- ASP.NET Core Web API.
+- Entity Framework Core.
+- LINQ.
+- Dependency Injection.
+- Authentication.
+- SQL Server.
+
 */

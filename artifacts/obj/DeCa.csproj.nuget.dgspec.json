@@ -71,6 +71,10 @@
             "Microsoft.OpenApi": {
               "target": "Package",
               "version": "[2.7.5, )"
+            },
+            "System.Security.Cryptography.Pkcs": {
+              "target": "Package",
+              "version": "[11.0.0-rc.3.26522.148, )"
             }
           },
           "imports": [
