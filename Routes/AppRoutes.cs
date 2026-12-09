@@ -5,10 +5,9 @@ namespace decanet.Routes;
 
 public static class AppRoutes
 {
-    public static void MapAppRoutes(WebApplication app)
+    public static void MapAppRoutes(this WebApplication app)
     {
-        // https://deca.runasp.net/
-        // http://localhost:5006/
+        // https://deca.runasp.net                     http://localhost:5006
         app.MapGet("/", async (DeCaDbContext context) => {
             var users = await context.Users
                 .AsNoTracking()
