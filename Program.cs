@@ -23,5 +23,5 @@ app.UseCors("AllowAll");    // Activar CORS
 app.UseHttpsRedirection();  // Este middleware redirige las peticiones HTTP a HTTPS cuando ASP.NET Core conoce el puerto HTTPS correspondiente.
 app.UseAuthorization();     // Este middleware se encarga de aplicar las políticas de autorización a los endpoints.
 app.MapControllers();       // Esta instrucción publica los endpoints definidos en tus controladores.
-app.MapAppRoutes();
+AppRoutes.MapAppRoutes(app);
 app.Run();
