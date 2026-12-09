@@ -21,8 +21,10 @@ Base fundamental
 - Clases, objetos, propiedades y métodos.
 - Constructores y sobrecarga.
 - Interfaces y clases abstractas.
-- Herencia y polimorfismo.
-- Encapsulación.
+- Herencia y polimorfismo. (heredar de clases abstactas, interfaces o otras clases, 
+    polimorfismo: trabajamos con diferentes tipos de objetos a través de un contrato común.
+)
+- Encapsulación. (propiedades y methodos privados)
 - SOLID.
 - Generics.
 - LINQ: Where, Select, First, Single, Any, GroupBy.
@@ -75,7 +77,7 @@ Objetivo: gestionar bases de datos profesionales desde C#.
 - Repository Pattern.
 - Unit of Work.
 - Clean Architecture.
-- Domain Driven Design (DDD).
+- Domain Driven Design (DDD).   Domain Driven Design (DDD)
 - SOLID aplicado a proyectos reales.
 Objetivo: organizar aplicaciones grandes sin concentrar toda la lógica en los Controllers.
 

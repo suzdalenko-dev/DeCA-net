@@ -481,3 +481,6 @@ E:\Csharp\decanet\artifacts\obj\Debug\net10.0\swae.build.ex.cache
 E:\Csharp\decanet\artifacts\obj\Debug\net10.0\DeCa.csproj.Up2Date
 E:\Csharp\decanet\artifacts\obj\Debug\net10.0\DeCa.genruntimeconfig.cache
 E:\Csharp\decanet\artifacts\obj\Debug\net10.0\ref\DeCa.dll
+E:\Csharp\decanet\artifacts\bin\Debug\net10.0\System.Formats.Asn1.dll
+E:\Csharp\decanet\artifacts\bin\Debug\net10.0\System.Security.Cryptography.Pkcs.dll
+E:\Csharp\decanet\artifacts\bin\Debug\net10.0\runtimes\win\lib\net10.0\System.Security.Cryptography.Pkcs.dll
