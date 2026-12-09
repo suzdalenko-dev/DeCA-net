@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;  // importamos Microsoft.EntityFrameworkCore, que contiene las clases y métodos de Entity Framework Core.
 using decanet.Data;
 using decanet.Service;
+using decanet.Routes;
 
 var builder = WebApplication.CreateBuilder(args); // Configuración de la aplicación, variables de entorno, configuracion de los servicios
 
@@ -22,4 +23,5 @@ app.UseCors("AllowAll");    // Activar CORS
 app.UseHttpsRedirection();  // Este middleware redirige las peticiones HTTP a HTTPS cuando ASP.NET Core conoce el puerto HTTPS correspondiente.
 app.UseAuthorization();     // Este middleware se encarga de aplicar las políticas de autorización a los endpoints.
 app.MapControllers();       // Esta instrucción publica los endpoints definidos en tus controladores.
+app.MapAppRoutes();
 app.Run();
