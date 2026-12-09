@@ -52,7 +52,7 @@ public class UserController : ControllerBase
     }
 
     // http://localhost:5006/api/user/login?email=alexey@gmail.com
-    [HttpGet("login")]
+    [HttpGet("login-none")]
     public IActionResult Loginget(string email)
     {
 
@@ -64,7 +64,7 @@ public class UserController : ControllerBase
         });
     }
 
-    [HttpPost("login")]
+    [HttpPost("login-none")]
     public async Task<IActionResult> Login([FromForm] string email)
     {
         email = email.Trim().ToLowerInvariant();
@@ -107,7 +107,7 @@ public class UserController : ControllerBase
     }
 
 
-    [HttpPost("verify")]
+    [HttpPost("verify-none")]
     public async Task<IActionResult> Verify([FromBody] VerifyRequest request)
     {
         Console.WriteLine("==========================================================================");
