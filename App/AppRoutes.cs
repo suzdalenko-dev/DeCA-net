@@ -1,8 +1,5 @@
-
-using Microsoft.EntityFrameworkCore;
-using decanet.Data;
 using decanet.Repository;
-namespace decanet.Routes;
+namespace decanet.App;
 
 public static class AppRoutes{
     public static void MapAppRoutes(WebApplication app)
