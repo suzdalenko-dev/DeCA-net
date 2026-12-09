@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;  // importamos Microsoft.EntityFrameworkCore, que contiene las clases y métodos de Entity Framework Core.
-using decanet.Data;
-using decanet.Service;
 using decanet.App;
 
 var builder = WebApplication.CreateBuilder(args); // Configuración de la aplicación, variables de entorno, configuracion de los servicios

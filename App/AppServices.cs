@@ -1,6 +1,5 @@
 
 using Microsoft.EntityFrameworkCore;
-using decanet.Data;
 using decanet.Repository;
 using decanet.Service;
 

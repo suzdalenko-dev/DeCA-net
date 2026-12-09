@@ -12,12 +12,22 @@ public class UserRepository
     {
         _context = context;
     }
-    public async Task<List<User>> GetUsersAsync(){
-        return await _context.Users
-            .AsNoTracking()
-            .Select(u => new { Id = u.Id, Name = u.Name, Email = u.Email, CreatedAt = u.CreatedAt })
-            .Where(u => u.Id > 0)
-            .OrderByDescending(u => u.Id)
-            .ToListAsync();
-    }
+    public async Task<object> GetUsersAsync()
+{
+    var users = await _context.Users
+        .AsNoTracking()
+        .Where(u => u.Id > 0)
+        .OrderByDescending(u => u.Id)
+        .Select(u => new
+        {
+            Id = u.Id,
+            Email = u.Email,
+            CreatedAt = u.CreatedAt,
+            LastLoginAt = u.LastLoginAt,
+            LoginNumber = u.LoginNumber
+        })
+        .ToListAsync();
+
+    return users;
+}
 }
