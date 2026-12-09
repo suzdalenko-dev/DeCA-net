@@ -1,5 +1,6 @@
 using decanet.Models;
 using decanet.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace decanet.Repository;
 public class UserRepository
