@@ -25,9 +25,8 @@ public class UserRepository
         return users;
     }
 
-    public async Task<object?> LoginWithEmailAsync(string email) {
+    public async Task<object?> LoginWithEmailAsync(string email, string link) {
         EmailSender emailSender = new EmailSender(new ConfigurationBuilder().AddUserSecrets<Program>().Build());
-        string link = $"https://deca.runasp.net/login?email={email}";
         
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         if (user != null) {
