@@ -142,7 +142,6 @@ public class EmailSender
 
         var password = _configuration["Email:Password"] ?? throw new Exception("Falta configurar Email:Password");
         await smtp.AuthenticateAsync("suzdalenko.dev@gmail.com", password);
-
         await smtp.SendAsync(message);
         await smtp.DisconnectAsync(true);
     }
