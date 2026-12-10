@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using decanet.Repository;
 using decanet.Service;
-
+using decanet.Data;
 namespace decanet.App;
 
 public static class AppServices
