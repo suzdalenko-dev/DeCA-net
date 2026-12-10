@@ -1,6 +1,7 @@
 using decanet.Models;
 using decanet.Data;
 using Microsoft.EntityFrameworkCore;
+using decanet.Service;
 namespace decanet.Repository;
 
 public class UserRepository
@@ -22,5 +23,26 @@ public class UserRepository
             .OrderByDescending(u => u.Id)
             .ToListAsync();
         return users;
+    }
+
+    public async Task<object?> LoginWithEmailAsync(string email) {
+        EmailSender emailSender = new EmailSender(new ConfigurationBuilder().AddUserSecrets<Program>().Build());
+        string link = $"https://deca.runasp.net/login?email={email}";
+        
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (user != null) {
+            user.LastLoginAt = DateTime.Now;
+            user.LoginNumber += 1;
+            await _context.SaveChangesAsync();
+            await emailSender.SendLoginLinkAsync(email, link);
+            return user;
+        }
+        user = new User {Email = email, CreatedAt = DateTime.Now, LastLoginAt = DateTime.Now, LoginNumber = 1};
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+        await emailSender.SendLoginLinkAsync(email, link);
+
+        user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        return user;
     }
 }
