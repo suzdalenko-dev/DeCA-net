@@ -1,3 +1,18 @@
+1. Flujo de autorizacion en DECA  
+1. Login en Angular  
+   El usuario introduce su email y pulsa «Continuar».  
+2. POST /api/user/login  
+   El backend busca al usuario por email. Si no existe, lo crea. Genera un token aleatorio, guarda su hash y envía el enlace por correo.  
+3. Correo electrónico  
+   El usuario recibe un enlace hacia Angular, por ejemplo /verify#token=....  
+4. Verificación en Angular  
+   La página verify lee el token de la URL y lo envía al backend.  
+5. POST /api/user/verify  
+   El backend comprueba el hash, la caducidad y que no se haya utilizado. Si todo es correcto, invalida el token mágico y genera un JWT.  
+6. Sesión autenticada   
+   Angular conserva la sesión y puede navegar al dashboard. Las siguientes peticiones a la API se autentican mediante JWT.  
+
+
 
 [https://deca.runasp.net](https://deca.runasp.net)
 
