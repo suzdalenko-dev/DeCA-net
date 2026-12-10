@@ -7,7 +7,14 @@ var builder = WebApplication.CreateBuilder(args); // Configuración de la aplica
 builder.Services.AddAppServices(builder.Configuration);
 
 var app = builder.Build();
-Console.WriteLine($"ENTORNO ACTUAL: {app.Environment.EnvironmentName}");
+// Capturar excepciones y mostrar el mensaje original
+app.UseExceptionHandler(errorApp => {
+    errorApp.Run(async context => {
+        var exception = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>() ?.Error;
+        context.Response.StatusCode = 500;
+        await context.Response.WriteAsync(exception?.ToString() ?? "Error desconocido");
+    });
+});
 
 // 2. Publica el endpoint que devuelve el documento JSON
 if (app.Environment.IsDevelopment()){
