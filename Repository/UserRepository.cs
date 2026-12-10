@@ -16,8 +16,6 @@ public class UserRepository
 {
     var users = await _context.Users
         .AsNoTracking()
-        .Where(u => u.Id > 0)
-        .OrderByDescending(u => u.Id)
         .Select(u => new
         {
             Id = u.Id,
@@ -26,6 +24,8 @@ public class UserRepository
             LastLoginAt = u.LastLoginAt,
             LoginNumber = u.LoginNumber
         })
+        .Where(u => u.Id > 0)
+        .OrderByDescending(u => u.Id)
         .ToListAsync();
 
     return users;
