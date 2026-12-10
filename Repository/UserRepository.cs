@@ -9,8 +9,10 @@ namespace decanet.Repository;
 public class UserRepository
 {
     private readonly DeCaDbContext _context;
-    public UserRepository(DeCaDbContext context){
+    private readonly EmailSender _emailSender;
+    public UserRepository(DeCaDbContext context, EmailSender emailSender){
         _context = context;
+        _emailSender = emailSender;
     }
     public async Task<object> GetUsersAsync() {
         var users = await _context.Users.AsNoTracking()
@@ -28,7 +30,6 @@ public class UserRepository
     }
 
     public async Task<object?> LoginWithEmailAsync(string email, string locate) {
-        EmailSender emailSender = new EmailSender(new ConfigurationBuilder().AddUserSecrets<Program>().Build());
         var token     = RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 32);
         var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
@@ -46,7 +47,7 @@ public class UserRepository
         await _context.SaveChangesAsync();
 
         var link = $"{locate}#token={Uri.EscapeDataString(token)}";
-        await emailSender.SendLoginLinkAsync(email, link);
+        await _emailSender.SendLoginLinkAsync(email, link);
 
         user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         return user;
