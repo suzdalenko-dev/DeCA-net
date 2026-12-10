@@ -10,7 +10,7 @@ public static class AppRoutes{
             return Results.Ok(new { users });
         });
 
-        // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com                        https://deca.runasp.net/api/login?email=1&locate=1
+        // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com&locate=http://localhost:4200/verify     https://deca.runasp.net/api/login?email=suzdalenko.dev@gmail.com&locate=http://deca.runasp.net/verify
         app.MapGet("/api/login", async (UserRepository repository, string email, string locate) => {
             var user = await repository.LoginWithEmailAsync(email, locate);
             return Results.Ok(new { user });
