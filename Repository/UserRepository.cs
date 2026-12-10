@@ -29,8 +29,7 @@ public class UserRepository
 
     public async Task<object?> LoginWithEmailAsync(string email, string locate) {
         EmailSender emailSender = new EmailSender(new ConfigurationBuilder().AddUserSecrets<Program>().Build());
-        var randomBytes = RandomNumberGenerator.GetBytes(32);
-        var token = Convert.ToBase64String(randomBytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var token     = RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 32);
         var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
@@ -42,10 +41,11 @@ public class UserRepository
     
         user.LastLoginAt = DateTime.Now;
         user.LoginNumber += 1;
-        user.LoginTokenHash = tokenHash;
-        user.LoginTokenExpiresAt = DateTime.UtcNow.AddMinutes(22);
+        user.Token = tokenHash;
+        user.TokenExpiresAt = DateTime.UtcNow.AddMinutes(22);
+        await _context.SaveChangesAsync();
 
-        var link = $"{locate.TrimEnd('/')}/verify#token={Uri.EscapeDataString(token)}";
+        var link = $"{locate}#token={Uri.EscapeDataString(token)}";
         await emailSender.SendLoginLinkAsync(email, link);
 
         user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);

@@ -7,8 +7,8 @@ public class User
     [Required]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
-    public string? LoginTokenHash { get; set; }
-    public DateTime? LoginTokenExpiresAt { get; set; }
+    public string? Token { get; set; }
+    public DateTime? TokenExpiresAt { get; set; }
     public DateTime? CreatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public int LoginNumber { get; set; } = 0;
