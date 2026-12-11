@@ -4,16 +4,23 @@ using Microsoft.EntityFrameworkCore;
 using decanet.Service;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Http.HttpResults;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
 namespace decanet.Repository;
 
-public class UserRepository
-{
+public class UserRepository{
     private readonly DeCaDbContext _context;
     private readonly EmailSender _emailSender;
-    public UserRepository(DeCaDbContext context, EmailSender emailSender){
-        _context = context;
-        _emailSender = emailSender;
+    private readonly IConfiguration _configuration;
+
+    public UserRepository(DeCaDbContext context, EmailSender emailSender, IConfiguration configuration){
+        _context       = context;
+        _emailSender   = emailSender;
+        _configuration = configuration;
     }
+
     public async Task<object> GetUsersAsync() {
         var users = await _context.Users.AsNoTracking()
             .Select(u => new {
@@ -35,7 +42,7 @@ public class UserRepository
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         if (user == null) {
-            user = new User{Email = email, CreatedAt = DateTime.UtcNow, LoginNumber = 0};
+            user = new User{Email = email, CreatedAt = DateTime.Now, LoginNumber = 0};
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
         } 
@@ -43,7 +50,7 @@ public class UserRepository
         user.LastLoginAt = DateTime.Now;
         user.LoginNumber += 1;
         user.Token = tokenHash;
-        user.TokenExpiresAt = DateTime.UtcNow.AddMinutes(22);
+        user.TokenExpiresAt = DateTime.Now.AddMinutes(22);
         await _context.SaveChangesAsync();
 
         var link = $"{locate}#token={Uri.EscapeDataString(token)}";
@@ -52,4 +59,36 @@ public class UserRepository
         user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         return user;
     }
+
+    public async Task<object?> CreateJWT(string email, string token){
+        // 1. search user by email
+        // 2. compare token witch hash in database
+        // 3. crate jwt token for 22 days
+
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if(user == null) return new {message = "Usuario no encontrado", email = email}; 
+        var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        if (user.Token != tokenHash) return new {message = "Token invalido", Token = user.Token, tokenHash = tokenHash}; 
+        if (user.TokenExpiresAt == null || user.TokenExpiresAt <= DateTime.Now) return new {message = "Token caducado", TokenExpiresAt = user.TokenExpiresAt, dateTime = DateTime.Now}; 
+
+        var key         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var claims      = new[]{new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(ClaimTypes.Email, user.Email)};
+        var jwtToken    = new JwtSecurityToken(claims: claims, expires: DateTime.UtcNow.AddDays(22), signingCredentials: credentials);
+        var jwt         = new JwtSecurityTokenHandler().WriteToken(jwtToken);
+
+        user.Token = null;
+        user.TokenExpiresAt = null;
+        await _context.SaveChangesAsync();
+
+        return new {
+            id      = user.Id,
+            email   = user.Email,
+            jwt     = jwt,
+            message = ""
+        };
+    }
+
+
+
 }

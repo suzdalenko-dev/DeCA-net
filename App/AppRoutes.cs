@@ -15,5 +15,11 @@ public static class AppRoutes{
             var user = await repository.LoginWithEmailAsync(email, locate);
             return Results.Ok(new { user });
         });
+
+        app.MapGet("/api/put_token_get_jwt", async (UserRepository repository, string token, string email) => {
+            var result = await repository.CreateJWT(email, token);
+            if(result == null) return Results.Unauthorized(); 
+            return Results.Ok(new { user = result });
+        });
     }
 }
