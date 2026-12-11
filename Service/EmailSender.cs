@@ -1,4 +1,3 @@
-
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -19,9 +18,9 @@ public class EmailSender
     {
         var message = new MimeMessage();
 
-        message.From.Add(new MailboxAddress("DeCA", "suzdalenko.dev@gmail.com"));
+        message.From.Add(new MailboxAddress("DECA", "suzdalenko.dev@gmail.com"));
         message.To.Add(MailboxAddress.Parse(email));
-        message.Subject = "Acceso a DeCA";
+        message.Subject = "Acceso a DECA";
 
         message.Body = new BodyBuilder
         {
@@ -49,7 +48,7 @@ public class EmailSender
                             color:#171717;
                             text-align:center;
                         ">
-                            DeCA
+                            DECA
                         </h1>
 
                         <div style="
@@ -74,7 +73,7 @@ public class EmailSender
                             color:#666666;
                             text-align:center;
                         ">
-                            Has solicitado acceder a tu cuenta de DeCA.
+                            Has solicitado acceder a tu cuenta de DECA.
                         </p>
 
                         <a href="{link}" style="
@@ -87,7 +86,7 @@ public class EmailSender
                             font-size:14px;
                             font-weight:600;
                         ">
-                            Acceder a DeCA
+                            Acceder a DECA
                         </a>
 
                         <p style="
@@ -125,7 +124,7 @@ public class EmailSender
                         color:#999999;
                         text-align:center;
                     ">
-                        DeCA · Acceso seguro
+                        DECA · Acceso seguro
                     </p>
                 </div>
                 """
