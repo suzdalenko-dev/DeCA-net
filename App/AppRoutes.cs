@@ -10,14 +10,14 @@ public static class AppRoutes{
             return Results.Ok(new { users });
         });
 
-        // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com&user_id=1&locate=http://localhost:4200/verify     https://deca.runasp.net/api/login?email=suzdalenko.dev@gmail.com&user_id=1&locate=http://deca.runasp.net/verify
-        app.MapGet("/api/login", async (UserRepository repository, string email, string locate, string user_id) => {
-            var user = await repository.LoginWithEmailAsync(email, locate, user_id);
+        // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com&locate=http://localhost:4200/verify     https://deca.runasp.net/api/login?email=suzdalenko.dev@gmail.com&locate=http://deca.runasp.net/verify
+        app.MapGet("/api/login", async (UserRepository repository, string email, string locate) => {
+            var user = await repository.LoginWithEmailAsync(email, locate);
             return Results.Ok(new { user });
         });
 
-        app.MapGet("/api/put_token_get_jwt", async (UserRepository repository, string token, string email) => {
-            var result = await repository.CreateJWT(email, token);
+        app.MapGet("/api/put_token_get_jwt", async (UserRepository repository, string token, string email, string user_id) => {
+            var result = await repository.CreateJWT(email, token, user_id);
             if(result == null) return Results.Unauthorized(); 
             return Results.Ok(new { user = result });
         });
