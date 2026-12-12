@@ -22,6 +22,6 @@ Tc4?+9LxaB@8
 
 -- drop table users;
 select * from users;
--- delete from users;
-
+-- delete from users where id = 2;
+-- commit;
 

@@ -12,6 +12,12 @@ public class User
     public DateTime? CreatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public int LoginNumber { get; set; } = 0;
+
+    /* Company data */
+    public string? CompanyName { get; set; }
+    public string? Country { get; set; }
+    public string? TaxId { get; set; }
+    public string? Address { get; set; }
 }
 
 /*

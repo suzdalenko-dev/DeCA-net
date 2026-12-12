@@ -36,11 +36,12 @@ public class UserRepository{
         return users;
     }
 
-    public async Task<object?> LoginWithEmailAsync(string email, string locate) {
+    public async Task<object?> LoginWithEmailAsync(string email, string locate, string user_id) {
+        var _user_id  = int.Parse(user_id);
         var token     = RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 32);
         var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == _user_id && u.Email == email);
         if (user == null) {
             user = new User{Email = email, CreatedAt = DateTime.Now, LoginNumber = 0};
             _context.Users.Add(user);
@@ -61,9 +62,9 @@ public class UserRepository{
     }
 
     public async Task<object?> CreateJWT(string email, string token){
-        // 1. search user by email
-        // 2. compare token witch hash in database
-        // 3. crate jwt token for 22 days
+        // 1. Search user by email
+        // 2. Compare the token with the hash stored in the database
+        // 3. Create a JWT valid for 22 days
 
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         if(user == null) return new {message = "Usuario no encontrado", email = email}; 
@@ -85,7 +86,7 @@ public class UserRepository{
             id      = user.Id,
             email   = user.Email,
             jwt     = jwt,
-            message = ""
+            message = (string?) null
         };
     }
 
