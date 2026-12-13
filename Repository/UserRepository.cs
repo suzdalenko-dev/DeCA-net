@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
+using System.Runtime.InteropServices.Marshalling;
 namespace decanet.Repository;
 
 public class UserRepository{
@@ -90,5 +91,10 @@ public class UserRepository{
     }
 
 
+    public async Task<object?> SaveDataCompany(SaveCompanyRequest r){
+        // how I get userId en userEmail from JWT TOKEN WHERE ?¿?¿?
 
+        
+        return null;
+    }
 }

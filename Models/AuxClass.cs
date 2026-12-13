@@ -9,5 +9,13 @@ public class LoginRequest{
 public class JWTRequest{
     public string Token { get; set; } = "";
     public string Email { get; set; } = "";
-    public string User_id { get; set; } = "";
+    public string UserId { get; set; } = "";
+}
+
+
+public class SaveCompanyRequest{
+    public string CompanyName { get; set; } = "";
+    public string Country { get; set; } = "";
+    public string TaxId { get; set; } = "";
+    public string Address { get; set; } = "";
 }

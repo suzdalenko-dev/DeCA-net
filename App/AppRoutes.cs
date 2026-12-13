@@ -18,7 +18,13 @@ public static class AppRoutes{
         });
 
         app.MapPost("/api/put_token_get_jwt", async (UserRepository repository, JWTRequest jwtrequest) => {
-            var result = await repository.CreateJWT(jwtrequest.Email, jwtrequest.Token, jwtrequest.User_id);
+            var result = await repository.CreateJWT(jwtrequest.Email, jwtrequest.Token, jwtrequest.UserId);
+            if(result == null) return Results.Unauthorized(); 
+            return Results.Ok(new { user = result });
+        });
+
+        app.MapPost("/api/save_data_company", async (UserRepository repository, SaveCompanyRequest screquest) => {
+            var result = await repository.SaveDataCompany(screquest);
             if(result == null) return Results.Unauthorized(); 
             return Results.Ok(new { user = result });
         });
