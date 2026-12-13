@@ -94,7 +94,7 @@ public class UserRepository{
     public async Task<object?> SaveDataCompany(SaveCompanyRequest r){
         // how I get userId en userEmail from JWT TOKEN WHERE ?¿?¿?
 
-        
+
         return null;
     }
 }
