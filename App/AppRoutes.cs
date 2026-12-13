@@ -17,7 +17,7 @@ public static class AppRoutes{
             return Results.Ok(new { user });
         });
 
-        app.MapGet("/api/put_token_get_jwt", async (UserRepository repository, JWTRequest jwtrequest) => {
+        app.MapPost("/api/put_token_get_jwt", async (UserRepository repository, JWTRequest jwtrequest) => {
             var result = await repository.CreateJWT(jwtrequest.Email, jwtrequest.Token, jwtrequest.User_id);
             if(result == null) return Results.Unauthorized(); 
             return Results.Ok(new { user = result });
