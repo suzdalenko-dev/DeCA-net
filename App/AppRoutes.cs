@@ -6,7 +6,7 @@ namespace decanet.App;
 public static class AppRoutes{
     public static void MapAppRoutes(WebApplication app)
     {
-        // http://localhost:5006                            https://deca.runasp.net
+        // http://localhost:5006/api                           https://deca.runasp.net
         app.MapGet("/api", async (UserRepository repository) => {
             var users = await repository.GetUsersAsync();
             return Results.Ok(new { users });
@@ -23,19 +23,16 @@ public static class AppRoutes{
             if(result == null) return Results.Unauthorized(); 
             return Results.Ok(new { user = result });
         });
-        // UserRepository repository, SaveCompanyRequest screquest, ClaimsPrincipal currentUser
-        app.MapGet("/api/save_data_company", async (UserRepository repository, ClaimsPrincipal currentUser) => {
-            var userId = currentUser.FindFirstValue(ClaimTypes.NameIdentifier);
-            var email  = currentUser.FindFirstValue(ClaimTypes.Email);
 
-            Console.WriteLine(userId);
-            Console.WriteLine(email);
-            
-            return Results.Ok(new { user = "result" });
+        app.MapPost("/api/save_data_company", async (UserRepository repository, SaveCompanyRequest sc, ClaimsPrincipal cp) => { // 18.3
+            var result = await repository.SaveDataCompany(sc, cp);
+            if(result == null) return Results.Unauthorized(); 
+            return Results.Ok(new { user = result });
+        }).RequireAuthorization();
 
-            // var result = await repository.SaveDataCompany(screquest);
-            // if(result == null) return Results.Unauthorized(); 
-            // return Results.Ok(new { user = result });
-        });
+        app.MapGet("api/get_company_data", async (UserRepository repository, ClaimsPrincipal cp, int id, string email) => {
+            var result = await repository.GetDataCompany(cp, id, email);
+            return Results.Ok(new { user = result });
+        }).RequireAuthorization();
     }
 }

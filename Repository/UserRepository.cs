@@ -90,11 +90,61 @@ public class UserRepository{
         };
     }
 
+    public async Task<object?> SaveDataCompany(SaveCompanyRequest scRequest, ClaimsPrincipal cp){
+        var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
+        var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
+        if(int.Parse(userIdCP!) == int.Parse(scRequest.Id) && emailCP == scRequest.Email){
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == int.Parse(userIdCP!) && u.Email == emailCP);
+            user!.CompanyName = scRequest.CompanyName.Trim();
+            user.Country      = scRequest.Country.Trim();
+            user.TaxId        = scRequest.TaxId.Trim();
+            user.Address      = scRequest.Address.Trim();
 
-    public async Task<object?> SaveDataCompany(SaveCompanyRequest r){
-        // how I get userId en userEmail from JWT TOKEN WHERE ?¿?¿?
+            await _context.SaveChangesAsync();
+            return new {
+                userIdCP = userIdCP,
+                emailCP  = emailCP,
 
-
+                Email = user.Email,
+                CompanyName = user.CompanyName,
+                Country = user.Country,
+                TaxId = user.TaxId,
+                Address = user.Address,
+                userId = user.Id,
+            };
+        }
         return null;
     }
+
+
+    public async Task<object?> GetDataCompany(ClaimsPrincipal cp, int id, string email){
+        var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
+        var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
+        var user     = await _context.Users.FirstOrDefaultAsync(u => u.Id == int.Parse(userIdCP!) && u.Email == emailCP);
+        return new {
+            userIdCP    = userIdCP,
+            emailCP     = emailCP,
+            id          = id,
+            email       = email,
+            userEmail   = user!.Email,
+            CompanyName = user.CompanyName,
+            Country     = user.Country,
+            TaxId       = user.TaxId,
+            Address     = user.Address
+        };
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
