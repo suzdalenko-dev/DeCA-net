@@ -128,18 +128,33 @@ public class UserRepository{
     }
 
 
-    public async Task<object?> SaveTruckData(List<Truck> trucks, ClaimsPrincipal cp){
-        var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
+    public async Task<object?> SaveTruckData(List<TruckRequest?> trucks, ClaimsPrincipal cp){
+        var userIdCP = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
         
-        var user = await _context.Users
-            .Include(u => u.Trucks)
-            .FirstOrDefaultAsync(u => u.Id == int.Parse(userIdCP!) && u.Email == emailCP);
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userIdCP && u.Email == emailCP);
 
+        if(user != null && trucks != null && trucks.Count > 0){
+            foreach(var truck in trucks) {
+                if(truck!.Truck == "") continue;
+                var TruckVal   = truck.Truck!.Trim().ToUpper();
+                var TrailerVal = truck.Trailer!.Trim().ToUpper();
+                var existTruck = await _context.Trucks.FirstOrDefaultAsync(t => t.UserId == userIdCP && t.TruckCode == TruckVal && t.TrailerCode == TrailerVal);
+                if(existTruck == null) {
+                    var newTruckLine = new Truck{UserId=userIdCP, TruckCode=TruckVal, TrailerCode=TrailerVal};
+                    _context.Add(newTruckLine);
+                    await _context.SaveChangesAsync();
+                }
+            }
+        }
+
+        user = await _context.Users
+            .Include(u => u.Trucks)
+            .FirstOrDefaultAsync(u => u.Id == userIdCP && u.Email == emailCP);
 
         return new {
-            trucks2 = trucks,
-            user = user
+            requests = trucks,
+            user    = user
         };
     }
 

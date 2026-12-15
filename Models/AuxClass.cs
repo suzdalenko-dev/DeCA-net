@@ -21,3 +21,9 @@ public class SaveCompanyRequest{
     public string Email { get; set; } = "";
     public string Id {get; set; } = "";
 }
+
+public class TruckRequest {
+    public int? Id { get; set; }
+    public string? Truck { get; set; }
+    public string? Trailer { get; set; }
+}
