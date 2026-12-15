@@ -18,6 +18,9 @@ public class User
     public string? Country { get; set; }
     public string? TaxId { get; set; }
     public string? Address { get; set; }
+
+     /* Trucks relation */
+    public ICollection<Truck> Trucks { get; set; } = new List<Truck>();
 }
 
 /*

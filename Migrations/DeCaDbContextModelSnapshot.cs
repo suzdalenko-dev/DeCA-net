@@ -22,6 +22,30 @@ namespace DeCa.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("decanet.Models.Truck", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TrailerNumbrer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TruckNumbrer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Trucks");
+                });
+
             modelBuilder.Entity("decanet.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -67,6 +91,22 @@ namespace DeCa.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("decanet.Models.Truck", b =>
+                {
+                    b.HasOne("decanet.Models.User", "User")
+                        .WithMany("Trucks")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("decanet.Models.User", b =>
+                {
+                    b.Navigation("Trucks");
                 });
 #pragma warning restore 612, 618
         }

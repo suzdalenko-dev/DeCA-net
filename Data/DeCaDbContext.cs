@@ -6,6 +6,7 @@ public class DeCaDbContext : DbContext
 {
     public DeCaDbContext(DbContextOptions<DeCaDbContext> options) : base(options){}
     public DbSet<User> Users  { get; set; }
+    public DbSet<Truck> Trucks { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<User>(entity => {

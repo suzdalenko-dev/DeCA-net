@@ -90,6 +90,21 @@ public class UserRepository{
         };
     }
 
+    private async Task<object> returnUser(int id, string email){
+        var user = await _context.Users
+            .Include(u => u.Trucks)
+            .FirstOrDefaultAsync(u => u.Id == id && u.Email == email);
+        return new {
+            Email       = user!.Email,
+            CompanyName = user.CompanyName,
+            Country     = user.Country,
+            TaxId       = user.TaxId,
+            Address     = user.Address,
+            userId      = user.Id,
+            trucks      = user.Trucks.Select(t => new {t.Id, t.TruckNumbrer, t.TrailerNumbrer, t.UserId})
+        };
+    }
+
     public async Task<object?> SaveDataCompany(SaveCompanyRequest scRequest, ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
@@ -99,39 +114,17 @@ public class UserRepository{
             user.Country      = scRequest.Country.Trim();
             user.TaxId        = scRequest.TaxId.Trim();
             user.Address      = scRequest.Address.Trim();
-
             await _context.SaveChangesAsync();
-            return new {
-                userIdCP = userIdCP,
-                emailCP  = emailCP,
-
-                Email = user.Email,
-                CompanyName = user.CompanyName,
-                Country = user.Country,
-                TaxId = user.TaxId,
-                Address = user.Address,
-                userId = user.Id,
-            };
+            return await returnUser(int.Parse(userIdCP!), emailCP);
         }
         return null;
     }
 
 
-    public async Task<object?> GetDataCompany(ClaimsPrincipal cp, int id, string email){
+    public async Task<object?> GetDataCompany(ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
-        var user     = await _context.Users.FirstOrDefaultAsync(u => u.Id == int.Parse(userIdCP!) && u.Email == emailCP);
-        return new {
-            userIdCP    = userIdCP,
-            emailCP     = emailCP,
-            id          = id,
-            email       = email,
-            userEmail   = user!.Email,
-            CompanyName = user.CompanyName,
-            Country     = user.Country,
-            TaxId       = user.TaxId,
-            Address     = user.Address
-        };
+        return await returnUser(int.Parse(userIdCP!), emailCP!);
     }
 
 
