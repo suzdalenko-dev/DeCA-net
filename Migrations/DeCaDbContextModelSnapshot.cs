@@ -30,10 +30,10 @@ namespace DeCa.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("TrailerNumbrer")
+                    b.Property<string>("TrailerCode")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TruckNumbrer")
+                    b.Property<string>("TruckCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("UserId")

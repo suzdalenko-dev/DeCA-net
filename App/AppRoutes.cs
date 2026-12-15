@@ -34,5 +34,10 @@ public static class AppRoutes{
             var result = await repository.GetDataCompany(cp);
             return Results.Ok(new { user = result });
         }).RequireAuthorization();
+
+        app.MapPost("api/save_truck_data", async (UserRepository repository, List<Truck> trucks, ClaimsPrincipal cp) => {
+            var result = await repository.SaveTruckData(trucks, cp);
+            return Results.Ok(new { user = result });
+        });
     }
 }

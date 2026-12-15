@@ -101,7 +101,7 @@ public class UserRepository{
             TaxId       = user.TaxId,
             Address     = user.Address,
             userId      = user.Id,
-            trucks      = user.Trucks.Select(t => new {t.Id, t.TruckNumbrer, t.TrailerNumbrer, t.UserId})
+            trucks      = user.Trucks.Select(t => new {t.Id, t.TruckCode, t.TrailerCode, t.UserId})
         };
     }
 
@@ -128,7 +128,20 @@ public class UserRepository{
     }
 
 
+    public async Task<object?> SaveTruckData(List<Truck> trucks, ClaimsPrincipal cp){
+        var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
+        var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
+        
+        var user = await _context.Users
+            .Include(u => u.Trucks)
+            .FirstOrDefaultAsync(u => u.Id == int.Parse(userIdCP!) && u.Email == emailCP);
 
+
+        return new {
+            trucks2 = trucks,
+            user = user
+        };
+    }
 
 
 
