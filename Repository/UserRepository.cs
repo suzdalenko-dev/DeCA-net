@@ -136,20 +136,29 @@ public class UserRepository{
 
         if(user != null && trucks != null && trucks.Count > 0){
             foreach(var truck in trucks) {
-                if(truck!.Truck == "") continue;
-                var TruckVal   = truck.Truck!.Trim().ToUpper();
-                var TrailerVal = truck.Trailer!.Trim().ToUpper();
-                var existTruck = await _context.Trucks.FirstOrDefaultAsync(t => t.UserId == userIdCP && t.TruckCode == TruckVal && t.TrailerCode == TrailerVal);
-                if(existTruck == null) {
-                    var newTruckLine = new Truck{UserId=userIdCP, TruckCode=TruckVal, TrailerCode=TrailerVal};
-                    _context.Add(newTruckLine);
-                    await _context.SaveChangesAsync();
+                if(truck == null || string.IsNullOrWhiteSpace(truck.Truck)) continue;
+
+                var TruckVal   = truck.Truck!.Trim().ToUpperInvariant();
+                var TrailerVal = truck.Trailer?.Trim().ToUpperInvariant() ?? "";
+                
+                if(truck.Id == null){
+                    var existTruck = await _context.Trucks.FirstOrDefaultAsync(t => t.UserId == userIdCP && t.TruckCode == TruckVal && t.TrailerCode == TrailerVal);
+                    if(existTruck == null) {
+                        var newTruckLine = new Truck{UserId=userIdCP, TruckCode=TruckVal, TrailerCode=TrailerVal};
+                        _context.Add(newTruckLine);
+                    }    
+                } else {
+                    var updateTruck = await _context.Trucks.FirstOrDefaultAsync(t => t.UserId == userIdCP && t.Id == truck.Id);
+                    if(updateTruck != null) {
+                        updateTruck.TruckCode=TruckVal;
+                        updateTruck.TrailerCode=TrailerVal;   
+                    }
                 }
             }
+            await _context.SaveChangesAsync();
         }
 
         var result = await returnUser(userIdCP, emailCP!);
-
         return new {
             requests = trucks,
             result   = result
