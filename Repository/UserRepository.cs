@@ -148,13 +148,11 @@ public class UserRepository{
             }
         }
 
-        user = await _context.Users
-            .Include(u => u.Trucks)
-            .FirstOrDefaultAsync(u => u.Id == userIdCP && u.Email == emailCP);
+        var result = await returnUser(userIdCP, emailCP!);
 
         return new {
             requests = trucks,
-            user    = user
+            result   = result
         };
     }
 
