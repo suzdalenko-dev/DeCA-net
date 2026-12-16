@@ -27,3 +27,4 @@ public class TruckRequest {
     public string? Truck { get; set; }
     public string? Trailer { get; set; }
 }
+

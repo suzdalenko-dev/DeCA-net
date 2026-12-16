@@ -167,7 +167,15 @@ public class UserRepository{
 
 
 
+    public async Task<object?> DeleteTruckLine(ClaimsPrincipal cp, int? lineId){
+        var userIdCP = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+        await _context.Trucks.Where(t => t.UserId == userIdCP && t.Id == lineId).ExecuteDeleteAsync();
+        return new {
+            lineId = lineId,
+            UserId = userIdCP
+        };
+    }
 
 
 

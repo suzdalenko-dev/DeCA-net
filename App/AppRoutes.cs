@@ -39,5 +39,10 @@ public static class AppRoutes{
             var result = await repository.SaveTruckData(trucks, cp);
             return Results.Ok(new { user = result });
         });
+
+        app.MapPost("api/delete_truck_line", async (UserRepository repository, ClaimsPrincipal cp, TruckRequest tr) => {
+            var result = await repository.DeleteTruckLine(cp, tr.Id);
+            return Results.Ok(new { user = result });
+        });
     }
 }
