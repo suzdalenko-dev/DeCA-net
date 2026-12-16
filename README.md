@@ -472,36 +472,36 @@ Metodología ágil:
 5. ¿Qué es una retrospectiva?
 6. ¿Qué diferencia hay entre Scrum y Kanban?
 
-11. Las 15 preguntas que yo priorizaría para Netkia
-Si tuviera que seleccionar las preguntas más importantes para preparar primero, serían estas:
-Nº	Pregunta
-1	¿Cómo funciona una aplicación ASP.NET Core?
-2	¿Qué es la inyección de dependencias y sus tres ciclos de vida?
-3	¿Cómo funciona Entity Framework Core?
-4	¿Cómo desplegarías una API .NET en Azure?
-5	¿Qué diferencia hay entre App Service y una máquina virtual?
-6	¿Qué es una arquitectura distribuida?
-7	¿Cómo dividirías una aplicación monolítica en microservicios?
-8	¿Cómo se comunican dos servicios .NET mediante HTTP?
-9	¿Qué diferencia hay entre comunicación síncrona y asíncrona?
-10	¿Cómo utilizarías RabbitMQ?
-11	¿Qué harías para conseguir una aplicación escalable y resiliente?
-12	¿Qué significa SOLID y cómo lo aplicas?
-13	¿Qué es DDD y qué es Arquitectura Hexagonal?
-14	¿Cómo implementarías logs, métricas y alertas en Azure?
-15	¿Cómo protegerías una aplicación desplegada en Azure?
-
-
-Entender como crear aplicaion de escritorio con el servicio que arranque y trabaje con ERP framework.
-
-1.  ESP32
-2.  FPGA микросхема внутри которой вы сами создаете свою схему.
-        VERILOG 
-        VHDL
-Experiencia con OpenAI Agents SDK, LangGraph, CrewAI, AutoGen o herramientas similares.
-https://manfacter.com/empleo/applied-ai-engineer/
-
-https://www.celestia-tst.com/trabaja-con-nosotros
-Desarrollo en C/C++ para microcontroladores de bajo consumo, 
-comunicaciones inalámbricas (NB-IoT, LTE-M, LoRaWAN, BLE) y actualización remota de dispositivos en campo.
+11. Las 15 preguntas que yo priorizaría para N
+Si tuviera que seleccionar las preguntas más importantes para preparar primero, serían estas:  
+Nº	Pregunta  
+1	¿Cómo funciona una aplicación ASP.NET Core?  
+2	¿Qué es la inyección de dependencias y sus tres ciclos de vida?  
+3	¿Cómo funciona Entity Framework Core?  
+4	¿Cómo desplegarías una API .NET en Azure?  
+5	¿Qué diferencia hay entre App Service y una máquina virtual?   
+6	¿Qué es una arquitectura distribuida?   
+7	¿Cómo dividirías una aplicación monolítica en microservicios?  
+8	¿Cómo se comunican dos servicios .NET mediante HTTP?  
+9	¿Qué diferencia hay entre comunicación síncrona y asíncrona?  
+10	¿Cómo utilizarías RabbitMQ?  
+11	¿Qué harías para conseguir una aplicación escalable y resiliente?   
+12	¿Qué significa SOLID y cómo lo aplicas?  
+13	¿Qué es DDD y qué es Arquitectura Hexagonal?   
+14	¿Cómo implementarías logs, métricas y alertas en Azure?   
+15	¿Cómo protegerías una aplicación desplegada en Azure?   
+   
+   
+Entender como crear aplicaion de escritorio con el servicio que arranque y trabaje con ERP framework.  
+   
+1.  ESP32   
+2.  FPGA микросхема внутри которой вы сами создаете свою схему.   
+        VERILOG   
+        VHDL   
+Experiencia con OpenAI Agents SDK, LangGraph, CrewAI, AutoGen o herramientas similares.   
+https://manfacter.com/empleo/applied-ai-engineer/   
+   
+https://www.celestia-tst.com/trabaja-con-nosotros   
+Desarrollo en C/C++ para microcontroladores de bajo consumo,    
+comunicaciones inalámbricas (NB-IoT, LTE-M, LoRaWAN, BLE) y actualización remota de dispositivos en campo.   
 
