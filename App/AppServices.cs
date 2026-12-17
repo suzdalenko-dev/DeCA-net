@@ -21,6 +21,8 @@ public static class AppServices
 
         // Repositorios
         services.AddScoped<UserRepository>();
+        services.AddScoped<TruckRepository>();
+        services.AddScoped<DecaRepository>();
         // Servicios
         services.AddTransient<EmailSender>();
         // CORS

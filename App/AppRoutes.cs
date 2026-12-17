@@ -40,23 +40,23 @@ public static class AppRoutes{
         app.MapPost("api/save_truck_data", async (TruckRepository truckRepository, List<TruckRequest?> trucks, ClaimsPrincipal cp) => {
             var result = await truckRepository.SaveTruckData(trucks, cp);
             return Results.Ok(new { user = result });
-        });
+        }).RequireAuthorization();
 
         app.MapPost("api/delete_truck_line", async (TruckRepository truckRepository, ClaimsPrincipal cp, TruckRequest tr) => {
             var result = await truckRepository.DeleteTruckLine(cp, tr.Id);
             return Results.Ok(new { user = result });
-        });
+        }).RequireAuthorization();
 
 
         /* Enity DECA */
         app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
             var result = await decaRepository.CreateNewDeca(cp);
             return Results.Ok(new { user = result });
-        });
+        }).RequireAuthorization();
 
         app.MapPost("api/delete_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
             var result = await decaRepository.DeleteDeca(cp);
             return Results.Ok(new { user = result });
-        });
+        }).RequireAuthorization();
     }
 }
