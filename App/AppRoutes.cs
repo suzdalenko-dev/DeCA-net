@@ -4,8 +4,7 @@ using decanet.Repository;
 namespace decanet.App;
 
 public static class AppRoutes{
-    public static void MapAppRoutes(WebApplication app)
-    {
+    public static void MapAppRoutes(WebApplication app){
         // http://localhost:5006/api                           https://deca.runasp.net
         app.MapGet("/api", async (UserRepository repository) => {
             var users = await repository.GetUsersAsync();
@@ -13,6 +12,7 @@ public static class AppRoutes{
         }).RequireAuthorization();
 
         // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com&locate=http://localhost:4200/verify     https://deca.runasp.net/api/login?email=suzdalenko.dev@gmail.com&locate=http://deca.runasp.net/verify
+        /* Entity User */
         app.MapPost("/api/login", async (UserRepository repository, LoginRequest request) => {
             var user = await repository.LoginWithEmailAsync(request.Email.Trim().ToLower(), request.Locate);
             return Results.Ok(new { user });
@@ -35,13 +35,27 @@ public static class AppRoutes{
             return Results.Ok(new { user = result });
         }).RequireAuthorization();
 
-        app.MapPost("api/save_truck_data", async (UserRepository repository, List<TruckRequest?> trucks, ClaimsPrincipal cp) => {
-            var result = await repository.SaveTruckData(trucks, cp);
+
+        /* Entity Truck */
+        app.MapPost("api/save_truck_data", async (TruckRepository truckRepository, List<TruckRequest?> trucks, ClaimsPrincipal cp) => {
+            var result = await truckRepository.SaveTruckData(trucks, cp);
             return Results.Ok(new { user = result });
         });
 
-        app.MapPost("api/delete_truck_line", async (UserRepository repository, ClaimsPrincipal cp, TruckRequest tr) => {
-            var result = await repository.DeleteTruckLine(cp, tr.Id);
+        app.MapPost("api/delete_truck_line", async (TruckRepository truckRepository, ClaimsPrincipal cp, TruckRequest tr) => {
+            var result = await truckRepository.DeleteTruckLine(cp, tr.Id);
+            return Results.Ok(new { user = result });
+        });
+
+
+        /* Enity DECA */
+        app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
+            var result = await decaRepository.CreateNewDeca(cp);
+            return Results.Ok(new { user = result });
+        });
+
+        app.MapPost("api/delete_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
+            var result = await decaRepository.DeleteDeca(cp);
             return Results.Ok(new { user = result });
         });
     }

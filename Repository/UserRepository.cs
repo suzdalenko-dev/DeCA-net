@@ -69,8 +69,8 @@ public class UserRepository{
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == _user_id && u.Email == email);
         if(user == null) return new {message = "Usuario no encontrado", email = email}; 
         var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
-        if (user.Token != tokenHash) return new {message = "Token invalido", Token = user.Token, tokenHash = tokenHash}; 
-        if (user.TokenExpiresAt == null || user.TokenExpiresAt <= DateTime.Now) return new {message = "Token caducado", TokenExpiresAt = user.TokenExpiresAt, dateTime = DateTime.Now}; 
+        if (user.Token != tokenHash) return new {message = "Token invalido"}; 
+        if (user.TokenExpiresAt == null || user.TokenExpiresAt <= DateTime.Now) return new {message = "Token caducado"}; 
 
         var key         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -90,7 +90,7 @@ public class UserRepository{
         };
     }
 
-    private async Task<object> returnUser(int id, string email){
+    public static async Task<object> returnUser(DeCaDbContext _context, int id, string email){
         var user = await _context.Users
             .Include(u => u.Trucks)
             .FirstOrDefaultAsync(u => u.Id == id && u.Email == email);
@@ -115,7 +115,7 @@ public class UserRepository{
             user.TaxId        = scRequest.TaxId.Trim();
             user.Address      = scRequest.Address.Trim();
             await _context.SaveChangesAsync();
-            return await returnUser(int.Parse(userIdCP!), emailCP);
+            return await returnUser(_context, int.Parse(userIdCP!), emailCP);
         }
         return null;
     }
@@ -124,58 +124,15 @@ public class UserRepository{
     public async Task<object?> GetDataCompany(ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
-        return await returnUser(int.Parse(userIdCP!), emailCP!);
+        return await returnUser(_context, int.Parse(userIdCP!), emailCP!);
     }
 
 
-    public async Task<object?> SaveTruckData(List<TruckRequest?> trucks, ClaimsPrincipal cp){
-        var userIdCP = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
-        
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userIdCP && u.Email == emailCP);
-
-        if(user != null && trucks != null && trucks.Count > 0){
-            foreach(var truck in trucks) {
-                if(truck == null || string.IsNullOrWhiteSpace(truck.Truck)) continue;
-
-                var TruckVal   = truck.Truck!.Trim().ToUpperInvariant();
-                var TrailerVal = truck.Trailer?.Trim().ToUpperInvariant() ?? "";
-                
-                if(truck.Id == null){
-                    var existTruck = await _context.Trucks.FirstOrDefaultAsync(t => t.UserId == userIdCP && t.TruckCode == TruckVal && t.TrailerCode == TrailerVal);
-                    if(existTruck == null) {
-                        var newTruckLine = new Truck{UserId=userIdCP, TruckCode=TruckVal, TrailerCode=TrailerVal};
-                        _context.Add(newTruckLine);
-                    }    
-                } else {
-                    var updateTruck = await _context.Trucks.FirstOrDefaultAsync(t => t.UserId == userIdCP && t.Id == truck.Id);
-                    if(updateTruck != null) {
-                        updateTruck.TruckCode=TruckVal;
-                        updateTruck.TrailerCode=TrailerVal;   
-                    }
-                }
-            }
-            await _context.SaveChangesAsync();
-        }
-
-        var result = await returnUser(userIdCP, emailCP!);
-        return new {
-            requests = trucks,
-            result   = result
-        };
-    }
+    
 
 
 
-    public async Task<object?> DeleteTruckLine(ClaimsPrincipal cp, int? lineId){
-        var userIdCP = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        await _context.Trucks.Where(t => t.UserId == userIdCP && t.Id == lineId).ExecuteDeleteAsync();
-        return new {
-            lineId = lineId,
-            UserId = userIdCP
-        };
-    }
+    
 
 
 
