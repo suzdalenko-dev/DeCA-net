@@ -10,9 +10,12 @@ public class DeCaDbContext : DbContext
     public DbSet<Deca> Decas { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<User>(entity => {
-            entity.HasIndex(u => u.Email).IsUnique();
-        });
+        // User Unique Email
+        modelBuilder.Entity<User>(user => { user.HasIndex(u => u.Email).IsUnique(); });
+
+        // Deca Unique UserId+DecaNum
+        modelBuilder.Entity<Deca>().HasIndex(d => new { d.UserId, d.DecaNum }).IsUnique();
+    
     }
 }
 

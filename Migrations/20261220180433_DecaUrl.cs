@@ -5,24 +5,23 @@
 namespace DeCa.Migrations
 {
     /// <inheritdoc />
-    public partial class deca5 : Migration
+    public partial class DecaUrl : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "DecaId",
+            migrationBuilder.AddColumn<string>(
+                name: "DecaUrl",
                 table: "Decas",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
+                type: "nvarchar(max)",
+                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "DecaId",
+                name: "DecaUrl",
                 table: "Decas");
         }
     }

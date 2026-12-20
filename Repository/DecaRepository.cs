@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using decanet.Data;
 using decanet.Models;
+using Microsoft.EntityFrameworkCore;
 namespace decanet.Repository;
 
 public class DecaRepository{
@@ -11,9 +12,17 @@ public class DecaRepository{
         _context = context;
     }
     public async Task<object?> CreateNewDeca(ClaimsPrincipal cp, DecaRequest decaRequest)
-    {
+    {   
+
+        var userIdCP    = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var emailCP     = cp.FindFirstValue(ClaimTypes.Email);
+        var user        = await _context.Users.FirstOrDefaultAsync(u => u.Id == userIdCP && u.Email == emailCP);
+        var numOldDesas = await _context.Decas.CountAsync(d => d.UserId == userIdCP);
+
         var deca = new Deca();
-        
+
+        deca.DecaNum       = numOldDesas + 1;   
+        deca.UserId        = user!.Id;
         deca.CreatedAt     = decaRequest.CreatedAt;
         deca.TransportDate = decaRequest.TransportDate;
     
@@ -27,7 +36,8 @@ public class DecaRepository{
             new { name = decaRequest.Shipper.Name, taxid = decaRequest.Shipper.TaxId, country = decaRequest.Shipper.Country, address = decaRequest.Shipper.Address }
         );
         
-        var truck = await _context.Trucks.FindAsync(decaRequest.TruckId);
+        var truck      = await _context.Trucks.FindAsync(decaRequest.TruckId);
+        deca.TruckId   = decaRequest.TruckId;
         deca.TruckData = JsonSerializer.Serialize(new { id = decaRequest.TruckId, truck = truck!.TruckCode, trailer = truck!.TrailerCode });
 
         // reparto
@@ -42,11 +52,14 @@ public class DecaRepository{
         foreach(var recogida in decaRequest.Pickups){
             pickups.Add(new {country=recogida.Country, address=recogida.Address, weightkg=recogida.WeightKg, material=recogida.Material});
         }
-        deca.Deliveries = JsonSerializer.Serialize(pickups);
+        deca.Pickups = JsonSerializer.Serialize(pickups);
 
-        deca.Observations = decaRequest.Observations;
+        deca.Observations = decaRequest.Observations!;
 
         _context.Add(deca);
+
+
+
         await _context.SaveChangesAsync();
 
 

@@ -21,10 +21,13 @@ Tc4?+9LxaB@8
 */
 
 -- drop table users;
-select * from users;
+-- select * from users;
+
 select * from Decas;
 
-SELECT * FROM INFORMATION_SCHEMA.TABLES;
+-- SELECT * FROM INFORMATION_SCHEMA.TABLES;
 -- delete from users where id = 2;
 -- commit;
+
+-- DELETE FROM DECAS;
 

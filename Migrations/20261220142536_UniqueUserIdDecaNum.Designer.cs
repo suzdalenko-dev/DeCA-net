@@ -12,8 +12,8 @@ using decanet.Data;
 namespace DeCa.Migrations
 {
     [DbContext(typeof(DeCaDbContext))]
-    [Migration("20261219192704_deca5")]
-    partial class deca5
+    [Migration("20261220142536_UniqueUserIdDecaNum")]
+    partial class UniqueUserIdDecaNum
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -39,10 +39,14 @@ namespace DeCa.Migrations
                     b.Property<DateOnly?>("CreatedAt")
                         .HasColumnType("date");
 
-                    b.Property<int>("DecaId")
+                    b.Property<int?>("DecaNum")
                         .HasColumnType("int");
 
                     b.Property<string>("Deliveries")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Observations")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Pickups")
@@ -60,7 +64,14 @@ namespace DeCa.Migrations
                     b.Property<int?>("TruckId")
                         .HasColumnType("int");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId", "DecaNum")
+                        .IsUnique()
+                        .HasFilter("[DecaNum] IS NOT NULL");
 
                     b.ToTable("Decas");
                 });
