@@ -5,6 +5,10 @@ namespace decanet.App;
 
 public static class AppRoutes{
     public static void MapAppRoutes(WebApplication app){
+        app.MapGet("/", async (UserRepository repository) => {
+            var users = await repository.GetUsersAsync();
+            return Results.Ok(new {developer = "Alexey Suzdalenko was here"});
+        });
         // http://localhost:5006/api                           https://deca.runasp.net
         app.MapGet("/api", async (UserRepository repository) => {
             var users = await repository.GetUsersAsync();
