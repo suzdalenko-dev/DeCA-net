@@ -11,7 +11,8 @@ public class DecaRepository{
     private readonly DecaService _decaservice;
 
     public DecaRepository(DeCaDbContext context, DecaService decaService){
-        _context = context;
+        _context     = context;
+        _decaservice = decaService;
     }
     public async Task<object?> CreateNewDeca(ClaimsPrincipal cp, DecaRequest decaRequest){   
         var userIdCP    = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
