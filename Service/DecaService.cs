@@ -1,5 +1,4 @@
 namespace decanet.Service;
-
 public class DecaService {
     public async Task<string> CreateQrCode(Deca d){
         // file pdf url /storage/userId/year/month/userId-numberDeca/XXXXXXXXXX-userId-numberDeca.png

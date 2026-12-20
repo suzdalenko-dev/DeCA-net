@@ -2,15 +2,12 @@ using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
-
 namespace decanet.Service;
-
 public class EmailSender
 {
     private readonly IConfiguration _configuration;
 
-    public EmailSender(IConfiguration configuration)
-    {
+    public EmailSender(IConfiguration configuration){
         _configuration = configuration;
     }
 

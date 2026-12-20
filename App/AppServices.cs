@@ -24,9 +24,11 @@ public static class AppServices
         services.AddScoped<UserRepository>();
         services.AddScoped<TruckRepository>();
         services.AddScoped<DecaRepository>();
-        services.AddScoped<DecaService>();
+
         // Servicios
         services.AddTransient<EmailSender>();
+        services.AddTransient<DecaService>();
+        
         // CORS
         services.AddCors(options => { options.AddPolicy("AllowAll", policy => { policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }); });
 
