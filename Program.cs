@@ -24,4 +24,5 @@ app.UseAuthentication();    // 1. Identificar y validar el usuario
 app.UseAuthorization();     // 2. Comprobar si puede acceder
 app.MapControllers();       // Esta instrucción publica los endpoints definidos en tus controladores.
 AppRoutes.MapAppRoutes(app);
+app.UseStaticFiles();
 app.Run();

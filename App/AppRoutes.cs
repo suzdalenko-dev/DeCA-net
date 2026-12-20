@@ -9,7 +9,7 @@ public static class AppRoutes{
         app.MapGet("/api", async (UserRepository repository) => {
             var users = await repository.GetUsersAsync();
             return Results.Ok(new { users });
-        }).RequireAuthorization();
+        });
 
         // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com&locate=http://localhost:4200/verify     https://deca.runasp.net/api/login?email=suzdalenko.dev@gmail.com&locate=http://deca.runasp.net/verify
         /* Entity User */

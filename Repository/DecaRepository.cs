@@ -37,7 +37,7 @@ public class DecaRepository{
             new { name = decaRequest.Shipper.Name, taxid = decaRequest.Shipper.TaxId, country = decaRequest.Shipper.Country, address = decaRequest.Shipper.Address }
         );
         
-        // var truck      = await _context.Trucks.FindAsync(decaRequest.TruckId);
+        // var truck      = await _context.Trucks.FindAsync(decaRequest.TruckId); .AsNoTracking()
         var truck      = await _context.Trucks.FirstOrDefaultAsync(t => t.Id == decaRequest.TruckId && t.UserId == userIdCP);
         deca.TruckId   = decaRequest.TruckId;
         deca.TruckData = JsonSerializer.Serialize(new { id = decaRequest.TruckId, truck = truck!.TruckCode, trailer = truck!.TrailerCode });
@@ -58,15 +58,24 @@ public class DecaRepository{
 
         deca.Observations = decaRequest.Observations ?? "";
 
-        _context.Add(deca);
+        _context.Decas.Add(deca);
 
-        // string qrUrl  = CreateQrCode
-        // string pdfUrl = CreatePdf
-
+        // 1. Guardar DECA para obtener Id
         await _context.SaveChangesAsync();
+        // 2. Calcular URL pública del PDF
+        deca.DecaUrl = await _decaservice.CreatePdfUrl(deca);
+        Console.WriteLine( deca.DecaUrl);
+        // 3. Crear QR codificando la URL del PDF
+        deca.DecaQr = await _decaservice.CreateQrCode(deca.DecaUrl);
+        Console.WriteLine( deca.DecaQr);
+        // 4. Crear físicamente el PDF e insertar el QR
+        await _decaservice.CreatePdf(deca);
+        // 5. Guardar las dos URL
+        await _context.SaveChangesAsync();
+        // 6. Comprobar que existen archivos qr y pdf, si no borrar la linea en Decas
 
 
-        return null;
+        return deca;
     }
 
     public async Task<object?> DeleteDeca(ClaimsPrincipal cp)
