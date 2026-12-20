@@ -58,7 +58,8 @@ public class DecaRepository{
 
         _context.Add(deca);
 
-
+        string qrUrl  = CreateQrCode
+        string pdfUrl = CreatePdf
 
         await _context.SaveChangesAsync();
 
