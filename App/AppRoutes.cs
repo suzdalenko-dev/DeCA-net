@@ -49,8 +49,8 @@ public static class AppRoutes{
 
 
         /* Enity DECA */
-        app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
-            var result = await decaRepository.CreateNewDeca(cp);
+        app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaRequest decaRequest) => {
+            var result = await decaRepository.CreateNewDeca(cp, decaRequest);
             return Results.Ok(new { user = result });
         }).RequireAuthorization();
 

@@ -11,8 +11,6 @@ public class TruckRepository{
     }
 
     public async Task<object?> SaveTruckData(List<TruckRequest?> trucks, ClaimsPrincipal cp){
-
-
         var userIdCP = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
         

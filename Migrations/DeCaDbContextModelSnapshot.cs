@@ -22,6 +22,46 @@ namespace DeCa.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("decanet.Models.Deca", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Carrier")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("CreatedAt")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DecaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Deliveries")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Pickups")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Shipper")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("TransportDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("TruckData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TruckId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Decas");
+                });
+
             modelBuilder.Entity("decanet.Models.Truck", b =>
                 {
                     b.Property<int>("Id")
