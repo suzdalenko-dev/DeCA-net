@@ -6,6 +6,7 @@ using decanet.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+
 namespace decanet.App;
 
 public static class AppServices
@@ -23,6 +24,7 @@ public static class AppServices
         services.AddScoped<UserRepository>();
         services.AddScoped<TruckRepository>();
         services.AddScoped<DecaRepository>();
+        services.AddScoped<DecaService>();
         // Servicios
         services.AddTransient<EmailSender>();
         // CORS

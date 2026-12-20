@@ -3,21 +3,21 @@ using System.Text.Json;
 using decanet.Data;
 using decanet.Models;
 using Microsoft.EntityFrameworkCore;
+using decanet.Service;
 namespace decanet.Repository;
 
 public class DecaRepository{
     private readonly DeCaDbContext _context;
+    private readonly DecaService _decaservice;
 
-    public DecaRepository(DeCaDbContext context){
+    public DecaRepository(DeCaDbContext context, DecaService decaService){
         _context = context;
     }
-    public async Task<object?> CreateNewDeca(ClaimsPrincipal cp, DecaRequest decaRequest)
-    {   
-
+    public async Task<object?> CreateNewDeca(ClaimsPrincipal cp, DecaRequest decaRequest){   
         var userIdCP    = int.Parse(cp.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var emailCP     = cp.FindFirstValue(ClaimTypes.Email);
         var user        = await _context.Users.FirstOrDefaultAsync(u => u.Id == userIdCP && u.Email == emailCP);
-        var numOldDesas = await _context.Decas.CountAsync(d => d.UserId == userIdCP);
+        var numOldDesas = await _context.Decas.Where(d => d.UserId == userIdCP).MaxAsync(d => (int?)d.DecaNum) ?? 0;
 
         var deca = new Deca();
 
@@ -36,7 +36,8 @@ public class DecaRepository{
             new { name = decaRequest.Shipper.Name, taxid = decaRequest.Shipper.TaxId, country = decaRequest.Shipper.Country, address = decaRequest.Shipper.Address }
         );
         
-        var truck      = await _context.Trucks.FindAsync(decaRequest.TruckId);
+        // var truck      = await _context.Trucks.FindAsync(decaRequest.TruckId);
+        var truck      = await _context.Trucks.FirstOrDefaultAsync(t => t.Id == decaRequest.TruckId && t.UserId == userIdCP);
         deca.TruckId   = decaRequest.TruckId;
         deca.TruckData = JsonSerializer.Serialize(new { id = decaRequest.TruckId, truck = truck!.TruckCode, trailer = truck!.TrailerCode });
 
@@ -54,12 +55,12 @@ public class DecaRepository{
         }
         deca.Pickups = JsonSerializer.Serialize(pickups);
 
-        deca.Observations = decaRequest.Observations!;
+        deca.Observations = decaRequest.Observations ?? "";
 
         _context.Add(deca);
 
-        string qrUrl  = CreateQrCode
-        string pdfUrl = CreatePdf
+        // string qrUrl  = CreateQrCode
+        // string pdfUrl = CreatePdf
 
         await _context.SaveChangesAsync();
 
