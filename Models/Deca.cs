@@ -22,5 +22,4 @@ public class Deca {
     public string Observations { get; set; } = "";
     
     public string? DecaUrl { get; set; }
-    public string? DecaQr { get; set; }
 }

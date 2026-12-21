@@ -66,24 +66,15 @@ public class DecaRepository{
         var arrayLinks = _decaservice.CreatePdfUrl(deca);
         deca.DecaUrl   = arrayLinks[1];
         // 3. Crear QR codificando la URL del PDF
-        deca.DecaQr = await _decaservice.CreateQrCode(arrayLinks[0]);
-        Console.WriteLine( deca.DecaQr);
+        var DecaQr = await _decaservice.CreateQrCode(arrayLinks[0]);
+        Console.WriteLine( "" );
+        Console.WriteLine( DecaQr );
+        Console.WriteLine( "" );
         // 4. Crear físicamente el PDF e insertar el QR
         await _decaservice.CreatePdf(deca);
         // 5. Guardar las dos URL
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateException ex)
-        {
-            Console.WriteLine("ERROR AL ACTUALIZAR DECA EN SQL SERVER");
-            Console.WriteLine(ex.ToString());
-            Console.WriteLine("ERROR INTERNO:");
-            Console.WriteLine(ex.GetBaseException().Message);
-
-            throw;
-        }
+        await _context.SaveChangesAsync();
+        
         // 6. Comprobar que existen archivos qr y pdf, si no borrar la linea en Decas
 
 
