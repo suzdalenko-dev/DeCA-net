@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>5556fc8d-1143-4fa7-8ac3-f3bec9221d70</UserSecretsId>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/wwwroot/storage/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
