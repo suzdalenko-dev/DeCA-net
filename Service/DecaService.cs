@@ -7,7 +7,7 @@ public class DecaService {
         _env = env;
     }
 
-    public string CreatePdfUrl(Deca d) {
+    public Array<string> CreatePdfUrl(Deca d) {
         // file pdf url https://deca.runasp.net/storage/userId/year/year_month_day_userId_numberDeca_idDeca.pdf
         var date              = DateOnly.FromDateTime(DateTime.Now);
         string relativeFolder = Path.Combine("storage", d.UserId.ToString(), date.Year.ToString());
@@ -16,7 +16,7 @@ public class DecaService {
         Directory.CreateDirectory(fullFolder);
         string fileName       = $"{date:yyyyMMdd}_{d.UserId}_{d.DecaNum}_{d.Id}.pdf";
         string relativeUrl    = $"{relativeFolder.Replace('\\', '/')}/{fileName}";
-        return $"https://deca.runasp.net/{relativeUrl}";
+        return [$"https://deca.runasp.net/{relativeUrl}", relativeUrl];
     }
 
     public async Task<string> CreateQrCode(string pdfUrl){
