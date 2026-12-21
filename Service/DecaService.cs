@@ -37,7 +37,7 @@ public class DecaService {
         // 5. Generar QR codificando la URL ORIGINAL del PDF
         using var qrData = QRCodeGenerator.GenerateQrCode(pdfUrl, QRCodeGenerator.ECCLevel.Q);
         using var qrRenderer = new PngByteQRCode(qrData);
-        byte[] qrBytes = qrRenderer.GetGraphic(20);
+        byte[] qrBytes = qrRenderer.GetGraphic(2);
         // 6. Guardar PNG
         await File.WriteAllBytesAsync(fullFilePath, qrBytes);
         // 7. Devolver URL pública del PNG
