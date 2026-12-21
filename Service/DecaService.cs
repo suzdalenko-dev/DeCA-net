@@ -19,7 +19,7 @@ public class DecaService {
         string fullFolder = Path.Combine(webRoot, relativeFolder);
         Directory.CreateDirectory(fullFolder);
         // Nombre del archivo PDF
-        string fileName = $"{date:yyyyMMdd}_{d.UserId}_{d.DecaNum}_{d.Id}.pdf";
+        string fileName = $"{date:MMddHHiiss}_{d.UserId}_{d.DecaNum}_{d.Id}.pdf";
         // Construir URL pública
         string relativeUrl = $"{relativeFolder.Replace('\\', '/')}/{fileName}";
         return $"https://deca.runasp.net/{relativeUrl}";;
