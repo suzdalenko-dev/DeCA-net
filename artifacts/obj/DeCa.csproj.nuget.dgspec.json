@@ -76,6 +76,10 @@
               "target": "Package",
               "version": "[1.10.0, )"
             },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2026.9.2, )"
+            },
             "System.Security.Cryptography.Pkcs": {
               "target": "Package",
               "version": "[11.0.0-rc.3.26522.148, )"

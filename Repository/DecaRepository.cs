@@ -67,9 +67,9 @@ public class DecaRepository{
         deca.DecaUrl   = arrayLinks[1];
         // 3. Crear QR codificando la URL del PDF
         var DecaQr = await _decaservice.CreateQrCode(arrayLinks[0]);
-        Console.WriteLine( "" );
+        Console.WriteLine( " " );
         Console.WriteLine( DecaQr );
-        Console.WriteLine( "" );
+        Console.WriteLine( " " );
         // 4. Crear físicamente el PDF e insertar el QR
         await _decaservice.CreatePdf(deca);
         // 5. Guardar las dos URL
