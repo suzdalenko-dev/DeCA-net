@@ -7,37 +7,39 @@ public class DecaService {
         _env = env;
     }
 
-    public async Task<string> CreatePdfUrl(Deca d) {
+    public string CreatePdfUrl(Deca d) {
         // file pdf url https://deca.runasp.net/storage/userId/year/year_month_day_userId_numberDeca_idDeca.pdf
         var date = d.CreatedAt ?? DateOnly.FromDateTime(DateTime.Now);
         // Carpeta relativa dentro de wwwroot
         string relativeFolder = Path.Combine("storage", d.UserId.ToString(), date.Year.ToString());
         // Ruta física de wwwroot
         // Ruta física del servidor
-        string webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        string webRoot = _env.WebRootPath;
         // Crear carpeta física
         string fullFolder = Path.Combine(webRoot, relativeFolder);
         Directory.CreateDirectory(fullFolder);
         // Nombre del archivo PDF
-        string fileName = $"{date:MMddHHiiss}_{d.UserId}_{d.DecaNum}_{d.Id}.pdf";
+        string fileName = $"{date:YYMMdd}_{d.UserId}_{d.DecaNum}_{d.Id}.pdf";
         // Construir URL pública
         string relativeUrl = $"{relativeFolder.Replace('\\', '/')}/{fileName}";
-        return $"https://deca.runasp.net/{relativeUrl}";;
+        return relativeUrl; // https://deca.runasp.net/relativeUrl
     }
 
     public async Task<string> CreateQrCode(string pdfUrl){
         string qrUrl = Path.ChangeExtension(pdfUrl, ".png");
-        // 2. Obtener ruta física del servidor
-        string webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
-        // 3. Obtener ruta relativa del PNG
+        // Obtener la raíz pública de ASP.NET Core
+        string webRoot = _env.WebRootPath;
+        // Obtener ruta relativa del PNG
         var uri = new Uri(qrUrl);
         string relativePath = uri.AbsolutePath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-        // 4. Obtener ruta física completa
+        // Construir ruta física
         string fullFilePath = Path.Combine(webRoot, relativePath);
+        // Asegurar que existe la carpeta
+        Directory.CreateDirectory(Path.GetDirectoryName(fullFilePath)!);
         // 5. Generar QR codificando la URL ORIGINAL del PDF
-        using var qrData = QRCodeGenerator.GenerateQrCode(pdfUrl, QRCodeGenerator.ECCLevel.Q);
+        using var qrData     = QRCodeGenerator.GenerateQrCode(pdfUrl, QRCodeGenerator.ECCLevel.Q);
         using var qrRenderer = new PngByteQRCode(qrData);
-        byte[] qrBytes = qrRenderer.GetGraphic(2);
+        byte[] qrBytes       = qrRenderer.GetGraphic(11);
         // 6. Guardar PNG
         await File.WriteAllBytesAsync(fullFilePath, qrBytes);
         // 7. Devolver URL pública del PNG

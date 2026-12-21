@@ -29,7 +29,7 @@ select * from Decas;
 -- delete from users where id = 2;
 -- commit;
 
--- DELETE FROM DECAS;
+--DELETE FROM DECAS;
 -- DELETE FROM Users;
 -- DELETE FROM Trucks;
 

@@ -63,7 +63,7 @@ public class DecaRepository{
         // 1. Guardar DECA para obtener Id
         await _context.SaveChangesAsync();
         // 2. Calcular URL pública del PDF
-        deca.DecaUrl = await _decaservice.CreatePdfUrl(deca);
+        deca.DecaUrl = _decaservice.CreatePdfUrl(deca);
         Console.WriteLine( deca.DecaUrl);
         // 3. Crear QR codificando la URL del PDF
         deca.DecaQr = await _decaservice.CreateQrCode(deca.DecaUrl);
