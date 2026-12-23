@@ -1,5 +1,4 @@
 using decanet.Models;
-using QRCoder;
 using System.Globalization;
 using System.Text.Json;
 using decanet.Models;
