@@ -21,8 +21,12 @@ public class UserRepository{
         _emailSender   = emailSender;
         _configuration = configuration;
     }
+    
+    public IResult Empty() => Results.Ok(
+        new { developer = "Alexey Suzdalenko was here"}
+    );
 
-    public async Task<object> GetUsersAsync() {
+    public async Task<IResult> GetUsersAsync() {
         var users = await _context.Users.AsNoTracking()
             .Select(u => new {
                 Id = u.Id,
@@ -34,10 +38,10 @@ public class UserRepository{
             .Where(u => u.Id > 0)
             .OrderByDescending(u => u.Id)
             .ToListAsync();
-        return users;
+        return Results.Ok(new { users });
     }
 
-    public async Task<object?> LoginWithEmailAsync(string email, string locate) {
+    public async Task<IResult?> LoginWithEmailAsync(string email, string locate) {
         var token     = RandomNumberGenerator.GetString("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789", 32);
         var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
@@ -58,19 +62,19 @@ public class UserRepository{
         await _emailSender.SendLoginLinkAsync(email, link);
 
         user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-        return user;
+        return Results.Ok(new { user });
     }
 
-    public async Task<object?> CreateJWT(string email, string token, string user_id){
+    public async Task<IResult> CreateJWT(string email, string token, string user_id){
         // 1. Search user by email
         // 2. Compare the token with the hash stored in the database
         // 3. Create a JWT valid for 22 days
         var _user_id = int.Parse(user_id);
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == _user_id && u.Email == email);
-        if(user == null) return new {message = "Usuario no encontrado", email = email}; 
+        if(user == null) return  Results.Ok(new { user = new {message = "Usuario no encontrado", email = email}}); 
         var tokenHash = Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
-        if (user.Token != tokenHash) return new {message = "Token invalido"}; 
-        if (user.TokenExpiresAt == null || user.TokenExpiresAt <= DateTime.Now) return new {message = "Token caducado"}; 
+        if (user.Token != tokenHash) return Results.Ok(new { user =  new {message = "Token invalido"}}); 
+        if (user.TokenExpiresAt == null || user.TokenExpiresAt <= DateTime.Now) return Results.Ok(new { user = new {message = "Token caducado"}}); 
 
         var key         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -82,12 +86,7 @@ public class UserRepository{
         user.TokenExpiresAt = null;
         await _context.SaveChangesAsync();
 
-        return new {
-            id      = user.Id,
-            email   = user.Email,
-            jwt     = jwt,
-            message = (string?) null
-        };
+        return Results.Ok(new { user = new { id = user.Id, email = user.Email, jwt = jwt, message = (string?) null}});
     }
 
     public static async Task<object> returnUser(DeCaDbContext _context, int id, string email){
@@ -105,7 +104,7 @@ public class UserRepository{
         };
     }
 
-    public async Task<object?> SaveDataCompany(SaveCompanyRequest scRequest, ClaimsPrincipal cp){
+    public async Task<IResult?> SaveDataCompany(SaveCompanyRequest scRequest, ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
         if(int.Parse(userIdCP!) == int.Parse(scRequest.Id) && emailCP == scRequest.Email){
@@ -115,7 +114,8 @@ public class UserRepository{
             user.TaxId        = scRequest.TaxId.Trim();
             user.Address      = scRequest.Address.Trim();
             await _context.SaveChangesAsync();
-            return await returnUser(_context, int.Parse(userIdCP!), emailCP);
+            var u = await returnUser(_context, int.Parse(userIdCP!), emailCP);
+            return Results.Ok(new { user = u });
         }
         return null;
     }

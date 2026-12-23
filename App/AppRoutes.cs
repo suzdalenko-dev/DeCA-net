@@ -6,35 +6,22 @@ namespace decanet.App;
 
 public static class AppRoutes{
     public static void MapAppRoutes(WebApplication app){
-        app.MapGet("/", async (UserRepository repository) => {
-            var users = await repository.GetUsersAsync();
-            return Results.Ok(new {developer = "Alexey Suzdalenko was here"});
-        });
-        // http://localhost:5006/api                           https://deca.runasp.net
-        app.MapGet("/api", async (UserRepository repository) => {
-            var users = await repository.GetUsersAsync();
-            return Results.Ok(new { users });
-        });
+        app.MapGet("/", async (UserRepository repository) => repository.Empty());
 
+        // http://localhost:5006/api                           https://deca.runasp.net
+        app.MapGet("/api", (UserRepository repository) => repository.GetUsersAsync());
 
 
         /* Entity User */
-        app.MapPost("/api/login", async (UserRepository repository, LoginRequest request) => {
-            var user = await repository.LoginWithEmailAsync(request.Email.Trim().ToLower(), request.Locate);
-            return Results.Ok(new { user });
-        });
+        app.MapPost("/api/login", async (UserRepository repository, LoginRequest request) => 
+            await repository.LoginWithEmailAsync(request.Email.Trim().ToLower(), request.Locate));
 
-        app.MapPost("/api/put_token_get_jwt", async (UserRepository repository, JWTRequest jwtrequest) => {
-            var result = await repository.CreateJWT(jwtrequest.Email.Trim().ToLower(), jwtrequest.Token, jwtrequest.UserId);
-            if(result == null) return Results.Unauthorized(); 
-            return Results.Ok(new { user = result });
-        });
+        app.MapPost("/api/put_token_get_jwt", async (UserRepository repository, JWTRequest jwtrequest) => 
+            await repository.CreateJWT(jwtrequest.Email.Trim().ToLower(), jwtrequest.Token, jwtrequest.UserId)
+        );
 
-        app.MapPost("/api/save_data_company", async (UserRepository repository, SaveCompanyRequest sc, ClaimsPrincipal cp) => { // 18.3
-            var result = await repository.SaveDataCompany(sc, cp);
-            if(result == null) return Results.Unauthorized(); 
-            return Results.Ok(new { user = result });
-        }).RequireAuthorization();
+        app.MapPost("/api/save_data_company", async (UserRepository repository, SaveCompanyRequest sc, ClaimsPrincipal cp) =>
+            repository.SaveDataCompany(sc, cp)).RequireAuthorization();
 
         app.MapGet("api/get_company_data", async (UserRepository repository, ClaimsPrincipal cp) => {
             var result = await repository.GetDataCompany(cp);
