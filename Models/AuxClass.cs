@@ -58,3 +58,8 @@ public class DecaOperationRequest
     public decimal? WeightKg { get; set; }
     public string Material { get; set; } = "";
 }
+
+
+public class DecaId {
+    public int Id { get; set; }
+}

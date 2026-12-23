@@ -39,9 +39,6 @@ namespace DeCa.Migrations
                     b.Property<int?>("DecaNum")
                         .HasColumnType("int");
 
-                    b.Property<string>("DecaQr")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("DecaUrl")
                         .HasColumnType("nvarchar(max)");
 

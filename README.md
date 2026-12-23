@@ -505,3 +505,4 @@ https://www.celestia-tst.com/trabaja-con-nosotros
 Desarrollo en C/C++ para microcontroladores de bajo consumo,    
 comunicaciones inalámbricas (NB-IoT, LTE-M, LoRaWAN, BLE) y actualización remota de dispositivos en campo.   
 
+3. video sobre el deca !!!

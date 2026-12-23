@@ -54,9 +54,9 @@ public class DecaService
         QuestPDF.Settings.License = LicenseType.Community;
 
         // 1. Obtener la ruta física del PDF
-        string webRoot      = _env.WebRootPath;
+        string webRoot = _env.WebRootPath;
         string relativePath = d.DecaUrl!.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-        string pdfPath      = Path.Combine(webRoot, relativePath);
+        string pdfPath = Path.Combine(webRoot, relativePath);
         Directory.CreateDirectory(Path.GetDirectoryName(pdfPath)!);
 
         // 2. Obtener el PNG del QR a partir de la ruta del PDF
@@ -69,53 +69,63 @@ public class DecaService
 
 
         // 3. Leer los JSON almacenados en Deca
-        static JsonElement ReadObject(string? json){
+        static JsonElement ReadObject(string? json)
+        {
             using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json);
             return doc.RootElement.Clone();
         }
 
-        static JsonElement[] ReadArray(string? json){
+        static JsonElement[] ReadArray(string? json)
+        {
             if (string.IsNullOrWhiteSpace(json)) return [];
             using var doc = JsonDocument.Parse(json);
             if (doc.RootElement.ValueKind != JsonValueKind.Array) return [];
             return doc.RootElement.EnumerateArray().Select(x => x.Clone()).ToArray();
         }
 
-        static string ReadValue(JsonElement element, string property){
+        static string ReadValue(JsonElement element, string property)
+        {
             if (element.ValueKind != JsonValueKind.Object) return "—";
-            foreach (var item in element.EnumerateObject()){
-                if (string.Equals(item.Name, property, StringComparison.OrdinalIgnoreCase)){
+            foreach (var item in element.EnumerateObject())
+            {
+                if (string.Equals(item.Name, property, StringComparison.OrdinalIgnoreCase))
+                {
                     return item.Value.ValueKind == JsonValueKind.Null ? "—" : item.Value.ToString();
                 }
             }
             return "—";
         }
 
-        static string FormatWeight(JsonElement operation){
+        static string FormatWeight(JsonElement operation)
+        {
             string value = ReadValue(operation, "weightkg");
-            if (decimal.TryParse( value, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal weight)){
+            if (decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal weight))
+            {
                 return weight.ToString("N2", CultureInfo.GetCultureInfo("es-ES")) + " kg";
             }
             return "—";
         }
 
-        static decimal GetWeight(JsonElement operation){
+        static decimal GetWeight(JsonElement operation)
+        {
             string value = ReadValue(operation, "weightkg");
-            return decimal.TryParse( value, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal weight) ? weight : 0;
+            return decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal weight) ? weight : 0;
         }
 
 
-        var carrier    = ReadObject(d.Carrier);
-        var shipper    = ReadObject(d.Shipper);
-        var truck      = ReadObject(d.TruckData);
+        var carrier = ReadObject(d.Carrier);
+        var shipper = ReadObject(d.Shipper);
+        var truck = ReadObject(d.TruckData);
 
-        var pickups    = ReadArray(d.Pickups);
+        var pickups = ReadArray(d.Pickups);
         var deliveries = ReadArray(d.Deliveries);
 
 
         // 4. Crear el documento PDF
-        var document = Document.Create(container => {
-            container.Page(page => {
+        var document = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
                 page.Size(PageSizes.A4);
                 page.Margin(22);
 
@@ -385,13 +395,13 @@ public class DecaService
                                 .FontSize(7).FontColor(Colors.Grey.Darken1);
                         });
 
-                        row.AutoItem().AlignBottom().Text(text =>
-                        {
+                        row.AutoItem().AlignBottom().Text(text => {
+                            text.DefaultTextStyle(x => x.FontSize(7));
                             text.Span("Página ");
                             text.CurrentPageNumber();
                             text.Span(" / ");
                             text.TotalPages();
-                        }).FontSize(7);
+                        });
                     });
             });
         });
@@ -399,15 +409,16 @@ public class DecaService
 
         // 5. Guardar PDF físicamente
         byte[] pdfBytes = document.GeneratePdf();
-
         await File.WriteAllBytesAsync(pdfPath, pdfBytes);
-
         return pdfPath;
     }
 
-    private static async Task<bool> FileExist(string fileUrl)
-    {
-
-        return false;
+    public bool FileExist(Deca d){
+        if (string.IsNullOrWhiteSpace(d.DecaUrl)) return false;
+        string webRoot = _env.WebRootPath;
+        string relativePath = d.DecaUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+        string pdfPath = Path.Combine(webRoot, relativePath);
+        string qrPath = Path.ChangeExtension(pdfPath, ".png");
+        return File.Exists(pdfPath) && File.Exists(qrPath) && new FileInfo(pdfPath).Length > 0 && new FileInfo(qrPath).Length > 0;
     }
 }

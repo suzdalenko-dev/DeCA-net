@@ -15,7 +15,8 @@ public static class AppRoutes{
             return Results.Ok(new { users });
         });
 
-        // http://localhost:5006/api/login?email=suzdalenko.dev@gmail.com&locate=http://localhost:4200/verify     https://deca.runasp.net/api/login?email=suzdalenko.dev@gmail.com&locate=http://deca.runasp.net/verify
+
+
         /* Entity User */
         app.MapPost("/api/login", async (UserRepository repository, LoginRequest request) => {
             var user = await repository.LoginWithEmailAsync(request.Email.Trim().ToLower(), request.Locate);
@@ -40,6 +41,7 @@ public static class AppRoutes{
         }).RequireAuthorization();
 
 
+
         /* Entity Truck */
         app.MapPost("api/save_truck_data", async (TruckRepository truckRepository, List<TruckRequest?> trucks, ClaimsPrincipal cp) => {
             var result = await truckRepository.SaveTruckData(trucks, cp);
@@ -52,15 +54,29 @@ public static class AppRoutes{
         }).RequireAuthorization();
 
 
+
         /* Enity DECA */
         app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaRequest decaRequest) => {
             var result = await decaRepository.CreateNewDeca(cp, decaRequest);
-            return Results.Ok(new { user = result });
+            return Results.Ok(new { deca = result });
+        }).RequireAuthorization();
+
+        app.MapPost("api/get_deca_by_id", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaId decaId) => {
+            var result = await decaRepository.GetDecaById(cp, decaId.Id);
+            return Results.Ok(new { deca = result });
         }).RequireAuthorization();
 
         app.MapPost("api/delete_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
             var result = await decaRepository.DeleteDeca(cp);
-            return Results.Ok(new { user = result });
+            return Results.Ok(new { deca = result });
         }).RequireAuthorization();
     }
 }
+
+/*
+id
+decaNum
+decaUrl
+truckId
+userId
+*/

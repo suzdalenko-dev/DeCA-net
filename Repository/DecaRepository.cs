@@ -74,15 +74,25 @@ public class DecaRepository{
         await _decaservice.CreatePdf(deca);
         // 5. Guardar las dos URL
         await _context.SaveChangesAsync();
-        
-        // 6. Comprobar que existen archivos qr y pdf, si no borrar la linea en Decas
 
+        // 6. Comprobar que existen archivos qr y pdf, si no borrar la linea en Decas
+        if (!_decaservice.FileExist(deca)) {
+             _context.Remove(deca);
+        } 
 
         return deca;
     }
 
-    public async Task<object?> DeleteDeca(ClaimsPrincipal cp)
-    {
+
+    public async Task<object?> GetDecaById(ClaimsPrincipal cp, int decaId) {
+        var userIdValue = cp.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdValue, out var userId)) { return null; }
+        var deca = await _context.Decas.AsNoTracking().FirstOrDefaultAsync(d => d.Id == decaId && d.UserId == userId);
+        return deca;
+    }
+
+
+    public async Task<object?> DeleteDeca(ClaimsPrincipal cp) {
         return null;
     }
 }
