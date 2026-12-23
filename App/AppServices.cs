@@ -28,6 +28,7 @@ public static class AppServices
         // Servicios
         services.AddTransient<EmailSender>();
         services.AddTransient<DecaService>();
+        services.AddTransient<DownloadFile>();
         
         // CORS
         services.AddCors(options => { options.AddPolicy("AllowAll", policy => { policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader(); }); });

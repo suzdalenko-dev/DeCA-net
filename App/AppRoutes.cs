@@ -70,6 +70,21 @@ public static class AppRoutes{
             var result = await decaRepository.DeleteDeca(cp);
             return Results.Ok(new { deca = result });
         }).RequireAuthorization();
+
+
+        /* DOWNLOAD FILE */
+        app.MapGet("/api/download/{userId:int}/{year:int}/{fileName}", (int userId, int year, string fileName, IWebHostEnvironment env, DownloadFile df) => {
+            if (string.IsNullOrWhiteSpace(fileName) || fileName != Path.GetFileName(fileName) || fileName.Contains('/') || fileName.Contains('\\')) {
+                return Results.BadRequest();
+            }
+
+            string filePath = Path.Combine(env.WebRootPath, "storage", userId.ToString(), year.ToString(), fileName);
+
+            if (!File.Exists(filePath)) return Results.NotFound();
+
+    
+            return Results.File(filePath, "application/octet-stream", fileName);
+        });
     }
 }
 
