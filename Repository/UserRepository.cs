@@ -121,10 +121,11 @@ public class UserRepository{
     }
 
 
-    public async Task<object?> GetDataCompany(ClaimsPrincipal cp){
+    public async Task<IResult> GetDataCompany(ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
-        return await returnUser(_context, int.Parse(userIdCP!), emailCP!);
+        var u        = await returnUser(_context, int.Parse(userIdCP!), emailCP!);
+        return Results.Ok(new { user = u });
     }
 
 

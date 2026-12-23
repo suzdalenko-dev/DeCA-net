@@ -21,12 +21,10 @@ public static class AppRoutes{
         );
 
         app.MapPost("/api/save_data_company", async (UserRepository repository, SaveCompanyRequest sc, ClaimsPrincipal cp) =>
-            repository.SaveDataCompany(sc, cp)).RequireAuthorization();
+            repository.SaveDataCompany(sc, cp)); // .RequireAuthorization();
 
-        app.MapGet("api/get_company_data", async (UserRepository repository, ClaimsPrincipal cp) => {
-            var result = await repository.GetDataCompany(cp);
-            return Results.Ok(new { user = result });
-        }).RequireAuthorization();
+        app.MapGet("api/get_company_data", async (UserRepository repository, ClaimsPrincipal cp) => 
+            repository.GetDataCompany(cp)); // .RequireAuthorization();
 
 
 
