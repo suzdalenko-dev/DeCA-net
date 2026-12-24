@@ -76,9 +76,7 @@ public class DecaRepository{
         await _context.SaveChangesAsync();
 
         // 6. Comprobar que existen archivos qr y pdf, si no borrar la linea en Decas
-        if (!_decaservice.FileExist(deca)) {
-             _context.Remove(deca);
-        } 
+        if (!_decaservice.FileExist(deca)) { _context.Remove(deca); } 
 
         return deca;
     }
