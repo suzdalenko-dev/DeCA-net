@@ -119,7 +119,8 @@ public class DecaService
         var pickups = ReadArray(d.Pickups);
         var deliveries = ReadArray(d.Deliveries);
 
-
+        const float qrSize       = 88f;
+        const float footerHeight = 108f;
         // 4. Crear el documento PDF
         var document = Document.Create(container =>
         {
@@ -370,37 +371,55 @@ public class DecaService
 
 
                 // FOOTER CON QR
-                page.Footer().PaddingTop(8)
+                // FOOTER CON QR
+                page.Footer()
+                    .Height(footerHeight)
+                    .PaddingTop(8)
                     .BorderTop(1)
                     .BorderColor(Colors.Grey.Lighten2)
                     .Row(row =>
                     {
-                        row.ConstantItem(58)
-                            .Height(58)
+                        // QR GRANDE: 130 x 130
+                        row.ConstantItem(qrSize)
+                            .Height(qrSize)
                             .Image(qrBytes)
                             .FitArea();
 
-                        row.RelativeItem().PaddingLeft(10).AlignMiddle().Column(c =>
-                        {
-                            c.Item().Text("CONSULTA DIGITAL")
-                                .FontSize(8).Bold().FontColor(Colors.Blue.Darken2);
+                        // INFORMACIÓN DEL DOCUMENTO
+                        row.RelativeItem()
+                            .PaddingLeft(12)
+                            .AlignMiddle()
+                            .Column(c =>
+                            {
+                                c.Item()
+                                    .Text("CONSULTA DIGITAL")
+                                    .FontSize(9)
+                                    .Bold()
+                                    .FontColor(Colors.Blue.Darken2);
 
-                            c.Item().PaddingTop(3)
-                                .Text("Escanea el código QR para abrir el documento original.")
-                                .FontSize(7);
+                                c.Item()
+                                    .PaddingTop(5)
+                                    .Text("Escanea el código QR para abrir el documento original.")
+                                    .FontSize(8);
 
-                            c.Item().PaddingTop(3)
-                                .Text($"DECA n.º {d.DecaNum} · Registro {d.Id}")
-                                .FontSize(7).FontColor(Colors.Grey.Darken1);
-                        });
+                                c.Item()
+                                    .PaddingTop(5)
+                                    .Text($"DECA n.º {d.DecaNum} · Registro {d.Id}")
+                                    .FontSize(8)
+                                    .FontColor(Colors.Grey.Darken1);
+                            });
 
-                        row.AutoItem().AlignBottom().Text(text => {
-                            text.DefaultTextStyle(x => x.FontSize(7));
-                            text.Span("Página ");
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
+                        // NÚMERO DE PÁGINA
+                        row.AutoItem()
+                            .AlignBottom()
+                            .Text(text =>
+                            {
+                                text.DefaultTextStyle(x => x.FontSize(8));
+                                text.Span("Página ");
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
                     });
             });
         });
@@ -412,7 +431,8 @@ public class DecaService
         return pdfPath;
     }
 
-    public bool FileExist(Deca d){
+    public bool FileExist(Deca d)
+    {
         if (string.IsNullOrWhiteSpace(d.DecaUrl)) return false;
         string webRoot = _env.WebRootPath;
         string relativePath = d.DecaUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
