@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using decanet.App;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder     = WebApplication.CreateBuilder(args);
+
+var webRootPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(webRootPath);
+builder.WebHost.UseWebRoot(webRootPath);
 
 builder.Services.AddAppServices(builder.Configuration);
 
