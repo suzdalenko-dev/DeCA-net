@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "E:\\csharp\\decanet\\DeCa.csproj": {}
+    "E:\\Csharp\\decanet\\DeCa.csproj": {}
   },
   "projects": {
-    "E:\\csharp\\decanet\\DeCa.csproj": {
+    "E:\\Csharp\\decanet\\DeCa.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "E:\\csharp\\decanet\\DeCa.csproj",
+        "projectUniqueName": "E:\\Csharp\\decanet\\DeCa.csproj",
         "projectName": "DeCa",
-        "projectPath": "E:\\csharp\\decanet\\DeCa.csproj",
+        "projectPath": "E:\\Csharp\\decanet\\DeCa.csproj",
         "packagesPath": "C:\\Users\\alexey\\.nuget\\packages\\",
-        "outputPath": "E:\\csharp\\decanet\\artifacts\\obj\\",
+        "outputPath": "E:\\Csharp\\decanet\\artifacts\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\alexey\\AppData\\Roaming\\NuGet\\NuGet.Config"

@@ -104,7 +104,7 @@ public class UserRepository{
         };
     }
 
-    public async Task<IResult?> SaveDataCompany(SaveCompanyRequest scRequest, ClaimsPrincipal cp){
+    public async Task<object?> SaveDataCompany(SaveCompanyRequest scRequest, ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
         if(int.Parse(userIdCP!) == int.Parse(scRequest.Id) && emailCP == scRequest.Email){
@@ -114,18 +114,16 @@ public class UserRepository{
             user.TaxId        = scRequest.TaxId.Trim();
             user.Address      = scRequest.Address.Trim();
             await _context.SaveChangesAsync();
-            var u = await returnUser(_context, int.Parse(userIdCP!), emailCP);
-            return Results.Ok(new { user = u });
+            return await returnUser(_context, int.Parse(userIdCP!), emailCP);
         }
         return null;
     }
 
 
-    public async Task<IResult> GetDataCompany(ClaimsPrincipal cp){
+    public async Task<object?> GetDataCompany(ClaimsPrincipal cp){
         var userIdCP = cp.FindFirstValue(ClaimTypes.NameIdentifier);
         var emailCP  = cp.FindFirstValue(ClaimTypes.Email);
-        var u        = await returnUser(_context, int.Parse(userIdCP!), emailCP!);
-        return Results.Ok(new { user = u });
+        return await returnUser(_context, int.Parse(userIdCP!), emailCP!);
     }
 
 

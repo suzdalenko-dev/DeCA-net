@@ -12,19 +12,19 @@ public static class AppRoutes{
         app.MapGet("/api", (UserRepository repository) => repository.GetUsersAsync());
 
 
+
         /* Entity User */
         app.MapPost("/api/login", async (UserRepository repository, LoginRequest request) => 
             await repository.LoginWithEmailAsync(request.Email.Trim().ToLower(), request.Locate));
 
         app.MapPost("/api/put_token_get_jwt", async (UserRepository repository, JWTRequest jwtrequest) => 
-            await repository.CreateJWT(jwtrequest.Email.Trim().ToLower(), jwtrequest.Token, jwtrequest.UserId)
-        );
+            await repository.CreateJWT(jwtrequest.Email.Trim().ToLower(), jwtrequest.Token, jwtrequest.UserId));
 
         app.MapPost("/api/save_data_company", async (UserRepository repository, SaveCompanyRequest sc, ClaimsPrincipal cp) =>
-            await repository.SaveDataCompany(sc, cp)).RequireAuthorization();
+            Results.Ok(new { user = await repository.SaveDataCompany(sc, cp)})).RequireAuthorization();
 
-        app.MapGet("api/get_company_data", async (UserRepository repository, ClaimsPrincipal cp) => 
-            await repository.GetDataCompany(cp)).RequireAuthorization();
+        app.MapGet("api/get_company_data", async (UserRepository repository, ClaimsPrincipal cp) =>
+            Results.Ok(new { user = await repository.GetDataCompany(cp)})).RequireAuthorization();
 
 
 
@@ -34,34 +34,26 @@ public static class AppRoutes{
             return Results.Ok(new { user = result });
         }).RequireAuthorization();
 
-        app.MapPost("api/delete_truck_line", async (TruckRepository truckRepository, ClaimsPrincipal cp, TruckRequest tr) => {
-            var result = await truckRepository.DeleteTruckLine(cp, tr.Id);
-            return Results.Ok(new { user = result });
-        }).RequireAuthorization();
+        app.MapPost("api/delete_truck_line", async (TruckRepository truckRepository, ClaimsPrincipal cp, TruckRequest tr) => 
+            Results.Ok(new { user = await truckRepository.DeleteTruckLine(cp, tr.Id)})).RequireAuthorization();
 
 
 
         /* Enity DECA */
-        app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaRequest decaRequest) => {
-            var result = await decaRepository.CreateNewDeca(cp, decaRequest);
-            return Results.Ok(new { deca = result });
-        }).RequireAuthorization();
+        app.MapPost("api/save_new_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaRequest decaRequest) => 
+            Results.Ok(new { deca = await decaRepository.CreateNewDeca(cp, decaRequest)})).RequireAuthorization();
 
-        app.MapPost("api/get_deca_by_id", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaId decaId) => {
-            var result = await decaRepository.GetDecaById(cp, decaId.Id);
-            return Results.Ok(new { deca = result });
-        }).RequireAuthorization();
+        app.MapPost("api/get_deca_by_id", async (DecaRepository decaRepository, ClaimsPrincipal cp, DecaId decaId) =>
+            Results.Ok(new { deca = await decaRepository.GetDecaById(cp, decaId.Id)})).RequireAuthorization();
 
-        app.MapPost("api/delete_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => {
-            var result = await decaRepository.DeleteDeca(cp);
-            return Results.Ok(new { deca = result });
-        }).RequireAuthorization();
+        app.MapPost("api/delete_deca", async (DecaRepository decaRepository, ClaimsPrincipal cp) => 
+            Results.Ok(new { deca = await decaRepository.DeleteDeca(cp)})).RequireAuthorization();
+
 
 
         /* DOWNLOAD FILE */
-        app.MapGet("/api/download/{userId:int}/{year:int}/{fileName}", (int userId, int year, string fileName, DownloadFile df) => {
-            return df.Download(userId, year, fileName);
-        });
+        app.MapGet("/api/download/{userId:int}/{year:int}/{fileName}", (int userId, int year, string fileName, DownloadFile df) => 
+            df.Download(userId, year, fileName));
     }
 }
 
