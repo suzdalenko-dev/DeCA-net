@@ -73,7 +73,7 @@ jobs:
           dangerous-clean-slate: false
 
           # Primera ejecución: simular sin subir ni borrar archivos
-          dry-run: true
+          dry-run: false
 
           log-level: verbose
 
