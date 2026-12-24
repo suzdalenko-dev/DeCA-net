@@ -68,7 +68,21 @@ jobs:
           port: 21
           local-dir: ./publish/
           server-dir: /wwwroot/
+
+          # Nunca borrar todo el contenido del servidor
           dangerous-clean-slate: false
+
+          # Primera ejecución: simular sin subir ni borrar archivos
+          dry-run: true
+
+          log-level: verbose
+
+          # Proteger los documentos y QR de los usuarios
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            wwwroot/storage/**
 
       - name: Start DeCA again
         if: always()
