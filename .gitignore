@@ -1,0 +1,14 @@
+# =====================================
+# DATOS DE USUARIOS DE DECA
+# =====================================
+
+# PDF y QR
+/wwwroot/storage/
+
+# Otros documentos generados
+/wwwroot/uploads/
+/wwwroot/documents/
+/wwwroot/generated/
+
+# Archivos temporales
+/publish/
