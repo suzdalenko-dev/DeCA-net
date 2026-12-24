@@ -30,6 +30,6 @@ select * from Decas;
 -- commit;
 
 --DELETE FROM DECAS;
--- DELETE FROM Users;
--- DELETE FROM Trucks;
+--DELETE FROM Users;
+--DELETE FROM Trucks;
 
